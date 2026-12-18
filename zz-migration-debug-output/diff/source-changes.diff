@@ -1,0 +1,647 @@
+diff --git a/README.md b/README.md
+index 39df8fd..fe0b037 100644
+--- a/README.md
++++ b/README.md
+@@ -130,6 +130,10 @@ To remove the application use `kubectl` again:
+ kubectl delete -f https://github.com/aws-containers/retail-store-sample-app/releases/latest/download/kubernetes.yaml
+ ```
+ 
++To send the application's traces, metrics, and logs to Datadog with upstream OpenTelemetry on minikube, install the
++OpenTelemetry Collector and Operator before the application, then deploy the application with `helmfile`: see
++[src/app/opentelemetry/README.md](src/app/opentelemetry/README.md).
++
+ ### Terraform
+ 
+ The following options are available to deploy the application using Terraform:
+diff --git a/src/app/helmfile.yaml b/src/app/helmfile.yaml
+index 2e6d6a4..36b28a3 100644
+--- a/src/app/helmfile.yaml
++++ b/src/app/helmfile.yaml
+@@ -5,6 +5,7 @@ releases:
+     wait: true
+     values:
+       - templates/components.yaml.gotmpl
++      - templates/opentelemetry.yaml.gotmpl
+       - templates/catalog.yaml.gotmpl
+       - app:
+           persistence:
+@@ -18,6 +19,7 @@ releases:
+     wait: true
+     values:
+       - templates/components.yaml.gotmpl
++      - templates/opentelemetry.yaml.gotmpl
+       - templates/carts.yaml.gotmpl
+       - app:
+           persistence:
+@@ -31,6 +33,7 @@ releases:
+     wait: true
+     values:
+       - templates/components.yaml.gotmpl
++      - templates/opentelemetry.yaml.gotmpl
+       - templates/orders.yaml.gotmpl
+       - app:
+           persistence:
+@@ -48,6 +51,7 @@ releases:
+     wait: true
+     values:
+       - templates/components.yaml.gotmpl
++      - templates/opentelemetry.yaml.gotmpl
+       - templates/checkout.yaml.gotmpl
+       - app:
+           persistence:
+@@ -64,6 +68,7 @@ releases:
+     timeout: 600
+     values:
+       - templates/components.yaml.gotmpl
++      - templates/opentelemetry.yaml.gotmpl
+       - templates/ui.yaml.gotmpl
+       - templates/ingress.yaml.gotmpl
+       - app:
+diff --git a/src/app/opentelemetry/README.md b/src/app/opentelemetry/README.md
+new file mode 100644
+index 0000000..4fa0ee6
+--- /dev/null
++++ b/src/app/opentelemetry/README.md
+@@ -0,0 +1,146 @@
++# OpenTelemetry to Datadog on minikube (upstream OpenTelemetry)
++
++This folder deploys upstream OpenTelemetry to the minikube deployment of the retail store sample app, exporting
++traces, metrics, and logs to Datadog's OTLP intake. It follows the upstream OpenTelemetry target of
++[`ADAPT-EXISTING-CONFIG.md`](https://github.com/DataDog/opentelemetry-examples/blob/146dc86a9cb7d17b2c12e0be9d2ab32dbe09fe22/guides/kubernetes/configuration/opentelemetry-kube-stack/ddot/ADAPT-EXISTING-CONFIG.md)
++at commit `146dc86`.
++
++| Component                | What runs                                                                                                                                                                                                               |
++| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
++| OpenTelemetry Collectors | `otel/opentelemetry-collector-contrib:0.166.0`: a `daemon` DaemonSet, which receives the OTLP of the applications and tails the pod logs, and a `cluster` Deployment. Both export to `https://otlp.<DD_SITE>`           |
++| OpenTelemetry Operator   | Injects the OpenTelemetry configuration of the `Instrumentation` resource into the annotated pods                                                                                                                       |
++| SDKs                     | The applications keep the SDK that their code starts: the Spring Boot starter (ui, carts, orders), the `NodeSDK` (checkout), and the OpenTelemetry SDK for Go (catalog). The `inject-sdk` annotation adds no second SDK |
++| Datadog Agent            | None                                                                                                                                                                                                                    |
++
++Files:
++
++- [`values.minikube.yaml`](values.minikube.yaml): the overlay of the OpenTelemetry Kube Stack Helm chart, merged over
++  the guide's `upstream/values.yaml` by the guide's `install` script.
++- [`../templates/opentelemetry.yaml.gotmpl`](../templates/opentelemetry.yaml.gotmpl): the values of the application
++  charts, active only when `OPENTELEMETRY_INSTRUMENTATION` is set. It annotates the pods with the `Instrumentation`
++  and their `service.name`, `service.namespace`, and `datadog.log.source`.
++
++The upstream target doesn't provide the following Datadog features: Database Monitoring correlation, Data Streams
++Monitoring, Universal Service Monitoring, the Continuous Profiler, App and API Protection, Code Security, Live
++Debugger, Dynamic Instrumentation, Feature Flags, Remote Configuration, Live Containers, Live Processes, Cloud Network
++Monitoring, the Kubernetes events in Event Management, and the Orchestrator Explorer.
++
++## 1. Install the OpenTelemetry components
++
++The `install` script of the guide installs cert-manager, the OpenTelemetry Operator, the OpenTelemetry Collectors, and
++the `datadog-secret` Secret, in the `opentelemetry-operator-system` namespace. Read it before running it. The script
++doesn't read the files next to it: it downloads `upstream/values.yaml` from the tag of its `INSTALLER_VERSION`,
++`v0.1.1`, whose values are the same as at commit `146dc86`, apart from comments. Take the script from that commit, which
++has the same script as `v0.1.1`.
++
++The script reads the Datadog API key from `DD_API_KEY`, and writes it only to the Secret. Set the variable from the
++file that holds the key, in the same command, so that the key doesn't reach the shell history, a file, or the command
++line. `$(...)` also removes a trailing newline of the file.
++
++```sh
++git clone https://github.com/DataDog/opentelemetry-examples.git
++git -C opentelemetry-examples checkout 146dc86a9cb7d17b2c12e0be9d2ab32dbe09fe22
++cd opentelemetry-examples/guides/kubernetes/configuration/opentelemetry-kube-stack
++
++kubectl config use-context minikube
++DD_API_KEY="$(cat ~/.ddog/.sandbox.key)" \
++DD_INSTALL_FLOW=upstream \
++DD_SITE=datadoghq.eu \
++K8S_CLUSTER_NAME=<CLUSTER_NAME> \
++DEPLOYMENT_ENVIRONMENT_NAME=<ENVIRONMENT> \
++  ./install <path to this repository>/src/app/opentelemetry/values.minikube.yaml
++```
++
++- `<CLUSTER_NAME>`: `k8s.cluster.name`, dot-separated tokens of lowercase letters, digits, and `-`, at most 80
++  characters. The Datadog hostname of the telemetry is `<node name>-<CLUSTER_NAME>`.
++- `<ENVIRONMENT>`: `deployment.environment.name`, the `env` tag in Datadog.
++- The script reports its completion to Datadog's instrumentation telemetry intake, with the API key. Add
++  `DD_INSTRUMENTATION_TELEMETRY_ENABLED=false` to turn this off.
++- The script fails when the OpenTelemetry Operator's CRDs already exist from an installation it didn't make.
++- Running the script again reverts the changes made to the installation by other means: pass the overlay every time.
++
++Wait for the OpenTelemetry Collectors, which the OpenTelemetry Operator creates after the script returns:
++
++```sh
++kubectl rollout status daemonset/opentelemetry-kube-stack-daemon-collector --namespace opentelemetry-operator-system
++kubectl rollout status deployment/opentelemetry-kube-stack-cluster-collector --namespace opentelemetry-operator-system
++```
++
++Check that the OTLP endpoint answers from the namespace of the applications. Any HTTP status code proves that it's
++reachable; `000` means that it isn't:
++
++```sh
++kubectl run otlp-check --restart=Never --namespace default --image=curlimages/curl --command -- \
++  curl -s -o /dev/null -w '%{http_code}\n' -X POST -H 'Content-Type: application/json' -d '{}' \
++  http://opentelemetry-kube-stack-daemon-collector.opentelemetry-operator-system.svc.cluster.local:4318/v1/traces
++kubectl wait pod/otlp-check --namespace default --for=jsonpath='{.status.phase}'=Succeeded --timeout=60s
++kubectl logs otlp-check --namespace default
++kubectl delete pod otlp-check --namespace default
++```
++
++## 2. Annotate the applications
++
++Render the charts with `OPENTELEMETRY_INSTRUMENTATION`, one release at a time, and apply only their Deployments and
++StatefulSets:
++
++```sh
++export OPENTELEMETRY_INSTRUMENTATION=opentelemetry-operator-system/opentelemetry-kube-stack
++helmfile template -f src/app/helmfile.yaml --skip-tests -q -l name=<release> \
++  | yq 'select(.kind == "Deployment" or .kind == "StatefulSet")' \
++  | kubectl apply -f -
++```
++
++- Don't apply the Secrets: `helmfile template` can't read the cluster, so the charts generate new database
++  passwords on every render, which the running databases don't accept.
++- The middleware pods (MySQL, PostgreSQL, RabbitMQ, Redis, DynamoDB Local) restart to get their annotations, and lose
++  their data, which is in `emptyDir` volumes. Roll out a release's middleware before its application, and restart the
++  application afterwards, so that it creates its tables and queues again.
++- The OpenTelemetry Operator only configures the pods created after the annotation: check that the new pods have the
++  `OTEL_*` variables, for example with `kubectl get pod <pod> -o jsonpath='{.spec.containers[0].env}'`.
++
++## Images
++
++The 1.6.3 images work with this configuration, but the carts image doesn't trace its DynamoDB calls: the AWS SDK
++instrumentation reads `GlobalOpenTelemetry`, which the Spring Boot starter doesn't register. The
++`OpenTelemetryGlobalConfiguration` classes of ui, carts, and orders register it. Until an image with this change is
++released, build carts into minikube and override its image for the `carts` release:
++
++```sh
++# Run from src/cart: with a directory argument, minikube doesn't find the Dockerfile and still exits 0.
++(cd src/cart && minikube image build -t retail-store-sample-cart:otel -f Dockerfile .)
++helmfile template -f src/app/helmfile.yaml --skip-tests -q -l name=carts \
++  --set image.repository=retail-store-sample-cart,image.tag=otel \
++  | yq 'select(.kind == "Deployment" or .kind == "StatefulSet")' \
++  | kubectl apply -f -
++```
++
++## Rollback
++
++Roll back the applications first, then the OpenTelemetry components.
++
++1. Render the charts without `OPENTELEMETRY_INSTRUMENTATION`, one release at a time, and apply their Deployments and
++   StatefulSets, with the same precautions as in step 2: the middleware restarts and loses its data. The new pods
++   have no `OTEL_*` variable, so the SDKs go back to their defaults: off in ui, carts, and orders, not started in
++   catalog, and exporting nowhere in checkout.
++
++   ```sh
++   unset OPENTELEMETRY_INSTRUMENTATION
++   helmfile template -f src/app/helmfile.yaml --skip-tests -q -l name=<release> \
++     | yq 'select(.kind == "Deployment" or .kind == "StatefulSet")' \
++     | kubectl apply -f -
++   ```
++
++   To roll back the repository too, revert the migration commits. carts goes back to the released image when it's
++   rendered without the `--set image...` override.
++
++2. Uninstall the OpenTelemetry components:
++
++   ```sh
++   helm uninstall opentelemetry-kube-stack -n opentelemetry-operator-system
++   kubectl delete secret datadog-secret -n opentelemetry-operator-system
++   helm uninstall cert-manager -n cert-manager # only if nothing else uses it
++   ```
++
++   Helm keeps the CRDs of the OpenTelemetry Operator and cert-manager. The guide's
++   [`uninstall`](https://github.com/DataDog/opentelemetry-examples/blob/146dc86a9cb7d17b2c12e0be9d2ab32dbe09fe22/guides/kubernetes/configuration/opentelemetry-kube-stack/uninstall)
++   script also deletes them, and their custom resources: use it only on a cluster dedicated to this deployment.
+diff --git a/src/app/opentelemetry/values.minikube.yaml b/src/app/opentelemetry/values.minikube.yaml
+new file mode 100644
+index 0000000..5343c23
+--- /dev/null
++++ b/src/app/opentelemetry/values.minikube.yaml
+@@ -0,0 +1,96 @@
++# Overlay of the OpenTelemetry Kube Stack Helm chart for the minikube deployment of the retail store sample app,
++# exporting to Datadog's OTLP intake with the upstream OpenTelemetry Collector Contrib and SDKs.
++#
++# Pass this file as the first argument of the `install` script of
++# https://github.com/DataDog/opentelemetry-examples/tree/146dc86a9cb7d17b2c12e0be9d2ab32dbe09fe22/guides/kubernetes/configuration/opentelemetry-kube-stack
++# with DD_INSTALL_FLOW=upstream: the script merges it over upstream/values.yaml. See README.md in this folder.
++#
++# The script sets resourceAttributes (k8s.cluster.name, deployment.environment.name) from K8S_CLUSTER_NAME and
++# DEPLOYMENT_ENVIRONMENT_NAME with --set-string, which takes precedence over this file: don't set them here.
++#
++# Helm replaces lists instead of merging them: every list below repeats the items of upstream/values.yaml that it
++# keeps.
++
++collectors:
++  daemon:
++    config:
++      processors:
++        # minikube isn't a cloud Kubernetes cluster: no resource detector discovers host.id or cloud.*, so set the
++        # Datadog hostname to <node name>-<cluster name> (C-03 of ADAPT-EXISTING-CONFIG.md). The daemon Collector is
++        # node-local (C-13), so all the telemetry it handles comes from its own node, K8S_NODE_NAME.
++        # Runs after resource/global, which inserts k8s.cluster.name.
++        transform/datadog_hostname:
++          error_mode: ignore
++          trace_statements:
++            - set(resource.attributes["datadog.host.name"], Concat(["${env:K8S_NODE_NAME}", resource.attributes["k8s.cluster.name"]], "-")) where resource.attributes["datadog.host.name"] == nil and resource.attributes["k8s.cluster.name"] != nil
++          metric_statements:
++            - set(resource.attributes["datadog.host.name"], Concat(["${env:K8S_NODE_NAME}", resource.attributes["k8s.cluster.name"]], "-")) where resource.attributes["datadog.host.name"] == nil and resource.attributes["k8s.cluster.name"] != nil
++          log_statements:
++            - set(resource.attributes["datadog.host.name"], Concat(["${env:K8S_NODE_NAME}", resource.attributes["k8s.cluster.name"]], "-")) where resource.attributes["datadog.host.name"] == nil and resource.attributes["k8s.cluster.name"] != nil
++
++      service:
++        pipelines:
++          # resource/global is listed explicitly so that transform/datadog_hostname runs after it: the chart only
++          # appends resource/global to the pipelines that don't list it. k8s_attributes is the processor that the
++          # kubernetesAttributes preset adds; the other processors are those of upstream/values.yaml.
++          logs:
++            processors:
++              - k8s_attributes
++              - resource_detection/env
++              - resource/global
++              - transform/datadog_hostname
++          traces:
++            processors:
++              - k8s_attributes
++              - resource_detection/env
++              - resource/global
++              - transform/datadog_hostname
++          metrics:
++            processors:
++              - k8s_attributes
++              - resource_detection/env
++              - cumulative_to_delta
++              - delta_to_rate
++              - resource/global
++              - transform/datadog_hostname
++          metrics/cadvisor:
++            processors:
++              - resource_detection/env
++              - transform/cadvisor_labels
++              - groupbyattrs
++              - k8s_attributes
++              - cumulative_to_delta
++              - delta_to_rate/cadvisor
++              - resource/global
++              - transform/datadog_hostname
++
++instrumentation:
++  # The workloads keep the OpenTelemetry SDK that their code starts (Spring Boot starter, NodeSDK, Go SDK), and use
++  # the instrumentation.opentelemetry.io/inject-sdk annotation, which injects this configuration without a second
++  # SDK (O-07, O-08).
++  env:
++    # From upstream/values.yaml (S-04, S-05)
++    - name: OTEL_SEMCONV_STABILITY_OPT_IN
++      value: "http,database,rpc,messaging"
++    - name: OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE
++      value: delta
++    # Keep the SDKs' host detectors from setting host.name to the pod name (S-14)
++    - name: OTEL_JAVA_DISABLED_RESOURCE_PROVIDERS
++      value: io.opentelemetry.instrumentation.resources.HostResourceProvider
++    - name: OTEL_NODE_RESOURCE_DETECTORS
++      value: env,process
++    # The application.yml of ui, carts, and orders sets otel.sdk.disabled: true; the Spring Boot starter is the SDK
++    # of these workloads, so turn it on, as the Terraform and Docker Compose deployments do. Safe only because no
++    # Java agent is injected: with inject-java, this would start the starter next to the agent (O-07).
++    - name: OTEL_SDK_DISABLED
++      value: "false"
++    # The daemon Collector tails the container logs: don't also export the Logback logs over OTLP (S-10, S-14)
++    - name: OTEL_LOGS_EXPORTER
++      value: none
++    # No AWS metadata endpoints on minikube (ui's opentelemetry-aws-resources), as in docker-compose.tracing.yml
++    - name: OTEL_RESOURCE_PROVIDERS_AWS_ENABLED
++      value: "false"
++  # Without this list, the chart's default also has b3, b3multi, jaeger, xray, and ottrace (S-14)
++  propagators:
++    - tracecontext
++    - baggage
+diff --git a/src/app/templates/opentelemetry.yaml.gotmpl b/src/app/templates/opentelemetry.yaml.gotmpl
+new file mode 100644
+index 0000000..475b42a
+--- /dev/null
++++ b/src/app/templates/opentelemetry.yaml.gotmpl
+@@ -0,0 +1,40 @@
++{{- /*
++OpenTelemetry for the clusters where the OpenTelemetry Operator runs, such as the minikube deployment to Datadog of
++../opentelemetry/README.md. Set OPENTELEMETRY_INSTRUMENTATION to the <namespace>/<name> of the Instrumentation
++resource. Unset, this file adds nothing, and the rendered manifests stay unchanged.
++
++The applications keep the OpenTelemetry SDK that their code starts: the charts annotate the pods with
++instrumentation.opentelemetry.io/inject-sdk, which injects the configuration of the Instrumentation without a second
++SDK.
++
++The resource.opentelemetry.io/* annotations follow the OpenTelemetry Kubernetes conventions: the OpenTelemetry Operator
++copies them into the SDKs' OTEL_RESOURCE_ATTRIBUTES, and the k8s_attributes processor of the OpenTelemetry Collector
++adds them to the logs and metrics it collects about the pod. datadog.log.source selects the Datadog log pipeline.
++The middleware pods share the app.kubernetes.io/name label of their application: without their own service.name,
++their logs would show under the application's service.
++*/ -}}
++{{- if env "OPENTELEMETRY_INSTRUMENTATION" }}
++{{- $logSource := dict "ui" "java" "carts" "java" "orders" "java" "catalog" "go" "checkout" "nodejs" }}
++{{- $middleware := dict
++  "catalog" (dict "mysql" "mysql")
++  "orders" (dict "postgresql" "postgresql" "rabbitmq" "rabbitmq")
++  "checkout" (dict "redis" "redis")
++  "carts" (dict "dynamodb" "java")
++}}
++opentelemetry:
++  enabled: true
++  instrumentation: {{ env "OPENTELEMETRY_INSTRUMENTATION" }}
++
++podAnnotations:
++  resource.opentelemetry.io/service.name: {{ .Release.Name }}
++  resource.opentelemetry.io/service.namespace: retail-store-sample
++  resource.opentelemetry.io/datadog.log.source: {{ index $logSource .Release.Name }}
++{{- range $key, $source := index $middleware .Release.Name | default dict }}
++
++{{ $key }}:
++  podAnnotations:
++    resource.opentelemetry.io/service.name: {{ $.Release.Name }}-{{ $key }}
++    resource.opentelemetry.io/service.namespace: retail-store-sample
++    resource.opentelemetry.io/datadog.log.source: {{ $source }}
++{{- end }}
++{{- end }}
+diff --git a/src/cart/src/main/java/com/amazon/sample/carts/config/DynamoDBConfiguration.java b/src/cart/src/main/java/com/amazon/sample/carts/config/DynamoDBConfiguration.java
+index 87d9b42..8282395 100644
+--- a/src/cart/src/main/java/com/amazon/sample/carts/config/DynamoDBConfiguration.java
++++ b/src/cart/src/main/java/com/amazon/sample/carts/config/DynamoDBConfiguration.java
+@@ -20,8 +20,10 @@ package com.amazon.sample.carts.config;
+ 
+ import com.amazon.sample.carts.services.CartService;
+ import com.amazon.sample.carts.services.DynamoDBCartService;
++import io.opentelemetry.api.OpenTelemetry;
+ import java.net.URI;
+ import lombok.extern.slf4j.Slf4j;
++import org.springframework.beans.factory.ObjectProvider;
+ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+ import org.springframework.context.annotation.Bean;
+ import org.springframework.context.annotation.Configuration;
+@@ -41,7 +43,15 @@ import software.amazon.awssdk.services.dynamodb.DynamoDbClientBuilder;
+ public class DynamoDBConfiguration {
+ 
+   @Bean
+-  DynamoDbClient dynamoDbClient(DynamoDBProperties properties) {
++  DynamoDbClient dynamoDbClient(
++    DynamoDBProperties properties,
++    ObjectProvider<OpenTelemetry> openTelemetry
++  ) {
++    // Create the OpenTelemetry SDK, and register it globally, before building the client: the AWS
++    // SDK instrumentation reads GlobalOpenTelemetry when the first client is built
++    // (OpenTelemetryGlobalConfiguration).
++    openTelemetry.getIfAvailable();
++
+     log.info("Using DynamoDB persistence");
+     log.info("DynamoDB table: {}", properties.getTableName());
+ 
+diff --git a/src/cart/src/main/java/com/amazon/sample/carts/config/OpenTelemetryGlobalConfiguration.java b/src/cart/src/main/java/com/amazon/sample/carts/config/OpenTelemetryGlobalConfiguration.java
+new file mode 100644
+index 0000000..10f7cd6
+--- /dev/null
++++ b/src/cart/src/main/java/com/amazon/sample/carts/config/OpenTelemetryGlobalConfiguration.java
+@@ -0,0 +1,70 @@
++/*
++ * Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
++ * SPDX-License-Identifier: MIT-0
++ *
++ * Permission is hereby granted, free of charge, to any person obtaining a copy of this
++ * software and associated documentation files (the "Software"), to deal in the Software
++ * without restriction, including without limitation the rights to use, copy, modify,
++ * merge, publish, distribute, sublicense, and/or sell copies of the Software, and to
++ * permit persons to whom the Software is furnished to do so.
++ *
++ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
++ * INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
++ * PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
++ * HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
++ * OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
++ * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
++ */
++
++package com.amazon.sample.carts.config;
++
++import io.opentelemetry.api.GlobalOpenTelemetry;
++import io.opentelemetry.sdk.OpenTelemetrySdk;
++import lombok.extern.slf4j.Slf4j;
++import org.springframework.beans.factory.config.BeanPostProcessor;
++import org.springframework.context.annotation.Bean;
++import org.springframework.context.annotation.Configuration;
++
++/**
++ * Registers the SDK of the OpenTelemetry Spring Boot starter as the global OpenTelemetry instance.
++ *
++ * <p>The starter doesn't register its SDK globally. Libraries that call {@code
++ * GlobalOpenTelemetry.get()}, such as {@code opentelemetry-aws-sdk-2.2-autoconfigure}, then get a
++ * no-op instance, or, with {@code OTEL_JAVA_GLOBAL_AUTOCONFIGURE_ENABLED=true}, start a second SDK
++ * with its own resource and exporter in the same process.
++ *
++ * <p>Nothing is registered when the starter is disabled ({@code otel.sdk.disabled: true}): its bean
++ * is then a no-op instance, not an {@link OpenTelemetrySdk}.
++ *
++ * <p>{@code GlobalOpenTelemetry.get()} registers a no-op instance for good when it runs first, so
++ * the beans that build AWS SDK clients must depend on the {@code OpenTelemetry} bean, as {@link
++ * DynamoDBConfiguration} does.
++ */
++@Configuration(proxyBeanMethods = false)
++@Slf4j
++public class OpenTelemetryGlobalConfiguration {
++
++  @Bean
++  static BeanPostProcessor globalOpenTelemetryRegistrar() {
++    return new GlobalOpenTelemetryRegistrar();
++  }
++
++  static class GlobalOpenTelemetryRegistrar implements BeanPostProcessor {
++
++    @Override
++    public Object postProcessAfterInitialization(Object bean, String beanName) {
++      if (bean instanceof OpenTelemetrySdk sdk) {
++        try {
++          GlobalOpenTelemetry.set(sdk);
++          log.info("Registered the OpenTelemetry SDK as the global instance");
++        } catch (IllegalStateException e) {
++          log.warn(
++            "Could not register the OpenTelemetry SDK as the global instance, which was already set",
++            e
++          );
++        }
++      }
++      return bean;
++    }
++  }
++}
+diff --git a/src/orders/src/main/java/com/amazon/sample/orders/config/OpenTelemetryGlobalConfiguration.java b/src/orders/src/main/java/com/amazon/sample/orders/config/OpenTelemetryGlobalConfiguration.java
+new file mode 100644
+index 0000000..c232cb8
+--- /dev/null
++++ b/src/orders/src/main/java/com/amazon/sample/orders/config/OpenTelemetryGlobalConfiguration.java
+@@ -0,0 +1,70 @@
++/*
++ * Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
++ * SPDX-License-Identifier: MIT-0
++ *
++ * Permission is hereby granted, free of charge, to any person obtaining a copy of this
++ * software and associated documentation files (the "Software"), to deal in the Software
++ * without restriction, including without limitation the rights to use, copy, modify,
++ * merge, publish, distribute, sublicense, and/or sell copies of the Software, and to
++ * permit persons to whom the Software is furnished to do so.
++ *
++ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
++ * INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
++ * PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
++ * HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
++ * OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
++ * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
++ */
++
++package com.amazon.sample.orders.config;
++
++import io.opentelemetry.api.GlobalOpenTelemetry;
++import io.opentelemetry.sdk.OpenTelemetrySdk;
++import lombok.extern.slf4j.Slf4j;
++import org.springframework.beans.factory.config.BeanPostProcessor;
++import org.springframework.context.annotation.Bean;
++import org.springframework.context.annotation.Configuration;
++
++/**
++ * Registers the SDK of the OpenTelemetry Spring Boot starter as the global OpenTelemetry instance.
++ *
++ * <p>The starter doesn't register its SDK globally. Libraries that call {@code
++ * GlobalOpenTelemetry.get()}, such as {@code opentelemetry-aws-sdk-2.2-autoconfigure}, then get a
++ * no-op instance, or, with {@code OTEL_JAVA_GLOBAL_AUTOCONFIGURE_ENABLED=true}, start a second SDK
++ * with its own resource and exporter in the same process.
++ *
++ * <p>Nothing is registered when the starter is disabled ({@code otel.sdk.disabled: true}): its bean
++ * is then a no-op instance, not an {@link OpenTelemetrySdk}.
++ *
++ * <p>{@code GlobalOpenTelemetry.get()} registers a no-op instance for good when it runs first, so
++ * the beans that build AWS SDK clients must depend on the {@code OpenTelemetry} bean, as {@link
++ * com.amazon.sample.orders.config.messaging.SqsMessagingConfig} does.
++ */
++@Configuration(proxyBeanMethods = false)
++@Slf4j
++public class OpenTelemetryGlobalConfiguration {
++
++  @Bean
++  static BeanPostProcessor globalOpenTelemetryRegistrar() {
++    return new GlobalOpenTelemetryRegistrar();
++  }
++
++  static class GlobalOpenTelemetryRegistrar implements BeanPostProcessor {
++
++    @Override
++    public Object postProcessAfterInitialization(Object bean, String beanName) {
++      if (bean instanceof OpenTelemetrySdk sdk) {
++        try {
++          GlobalOpenTelemetry.set(sdk);
++          log.info("Registered the OpenTelemetry SDK as the global instance");
++        } catch (IllegalStateException e) {
++          log.warn(
++            "Could not register the OpenTelemetry SDK as the global instance, which was already set",
++            e
++          );
++        }
++      }
++      return bean;
++    }
++  }
++}
+diff --git a/src/orders/src/main/java/com/amazon/sample/orders/config/messaging/SqsMessagingConfig.java b/src/orders/src/main/java/com/amazon/sample/orders/config/messaging/SqsMessagingConfig.java
+index f037904..a7bc1fe 100644
+--- a/src/orders/src/main/java/com/amazon/sample/orders/config/messaging/SqsMessagingConfig.java
++++ b/src/orders/src/main/java/com/amazon/sample/orders/config/messaging/SqsMessagingConfig.java
+@@ -23,7 +23,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
+ import io.awspring.cloud.autoconfigure.sqs.SqsAutoConfiguration;
+ import io.awspring.cloud.autoconfigure.sqs.SqsProperties;
+ import io.awspring.cloud.sqs.operations.SqsTemplate;
++import io.opentelemetry.api.OpenTelemetry;
+ import lombok.extern.slf4j.Slf4j;
++import org.springframework.beans.factory.ObjectProvider;
+ import org.springframework.beans.factory.annotation.Value;
+ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+ import org.springframework.context.annotation.Bean;
+@@ -47,7 +49,12 @@ public class SqsMessagingConfig extends SqsAutoConfiguration {
+   private String messageQueueTopic;
+ 
+   @Bean
+-  public SqsAsyncClient sqsQueue() {
++  public SqsAsyncClient sqsQueue(ObjectProvider<OpenTelemetry> openTelemetry) {
++    // Create the OpenTelemetry SDK, and register it globally, before building the client: the AWS
++    // SDK instrumentation reads GlobalOpenTelemetry when the first client is built
++    // (OpenTelemetryGlobalConfiguration).
++    openTelemetry.getIfAvailable();
++
+     return SqsAsyncClient.builder().build();
+   }
+ 
+diff --git a/src/ui/src/main/java/com/amazon/sample/ui/config/OpenTelemetryGlobalConfiguration.java b/src/ui/src/main/java/com/amazon/sample/ui/config/OpenTelemetryGlobalConfiguration.java
+new file mode 100644
+index 0000000..95a093a
+--- /dev/null
++++ b/src/ui/src/main/java/com/amazon/sample/ui/config/OpenTelemetryGlobalConfiguration.java
+@@ -0,0 +1,70 @@
++/*
++ * Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
++ * SPDX-License-Identifier: MIT-0
++ *
++ * Permission is hereby granted, free of charge, to any person obtaining a copy of this
++ * software and associated documentation files (the "Software"), to deal in the Software
++ * without restriction, including without limitation the rights to use, copy, modify,
++ * merge, publish, distribute, sublicense, and/or sell copies of the Software, and to
++ * permit persons to whom the Software is furnished to do so.
++ *
++ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
++ * INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
++ * PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
++ * HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
++ * OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
++ * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
++ */
++
++package com.amazon.sample.ui.config;
++
++import io.opentelemetry.api.GlobalOpenTelemetry;
++import io.opentelemetry.sdk.OpenTelemetrySdk;
++import lombok.extern.slf4j.Slf4j;
++import org.springframework.beans.factory.config.BeanPostProcessor;
++import org.springframework.context.annotation.Bean;
++import org.springframework.context.annotation.Configuration;
++
++/**
++ * Registers the SDK of the OpenTelemetry Spring Boot starter as the global OpenTelemetry instance.
++ *
++ * <p>The starter doesn't register its SDK globally. Libraries that call {@code
++ * GlobalOpenTelemetry.get()}, such as {@code opentelemetry-aws-sdk-2.2-autoconfigure}, then get a
++ * no-op instance, or, with {@code OTEL_JAVA_GLOBAL_AUTOCONFIGURE_ENABLED=true}, start a second SDK
++ * with its own resource and exporter in the same process.
++ *
++ * <p>Nothing is registered when the starter is disabled ({@code otel.sdk.disabled: true}): its bean
++ * is then a no-op instance, not an {@link OpenTelemetrySdk}.
++ *
++ * <p>{@code GlobalOpenTelemetry.get()} registers a no-op instance for good when it runs first: a bean
++ * that builds a client instrumented through {@code GlobalOpenTelemetry} must depend on the {@code
++ * OpenTelemetry} bean.
++ */
++@Configuration(proxyBeanMethods = false)
++@Slf4j
++public class OpenTelemetryGlobalConfiguration {
++
++  @Bean
++  static BeanPostProcessor globalOpenTelemetryRegistrar() {
++    return new GlobalOpenTelemetryRegistrar();
++  }
++
++  static class GlobalOpenTelemetryRegistrar implements BeanPostProcessor {
++
++    @Override
++    public Object postProcessAfterInitialization(Object bean, String beanName) {
++      if (bean instanceof OpenTelemetrySdk sdk) {
++        try {
++          GlobalOpenTelemetry.set(sdk);
++          log.info("Registered the OpenTelemetry SDK as the global instance");
++        } catch (IllegalStateException e) {
++          log.warn(
++            "Could not register the OpenTelemetry SDK as the global instance, which was already set",
++            e
++          );
++        }
++      }
++      return bean;
++    }
++  }
++}

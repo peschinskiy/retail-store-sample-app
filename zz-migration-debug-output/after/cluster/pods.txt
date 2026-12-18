@@ -1,0 +1,26 @@
+NAMESPACE                       NAME                                                              READY   STATUS    RESTARTS      AGE    IP             NODE       NOMINATED NODE   READINESS GATES
+cert-manager                    cert-manager-bc8ddc9f6-mmkpt                                      1/1     Running   0             90m    10.244.0.14    minikube   <none>           <none>
+cert-manager                    cert-manager-cainjector-557444dc8d-lp7th                          1/1     Running   0             90m    10.244.0.15    minikube   <none>           <none>
+cert-manager                    cert-manager-webhook-bf7f8b575-7tcnv                              1/1     Running   0             90m    10.244.0.13    minikube   <none>           <none>
+default                         carts-6f56587fc5-jfmvt                                            1/1     Running   0             78m    10.244.0.24    minikube   <none>           <none>
+default                         carts-dynamodb-5c7cb8db7f-4dzmv                                   1/1     Running   0             78m    10.244.0.23    minikube   <none>           <none>
+default                         catalog-6bc8b47565-g6b7d                                          1/1     Running   0             85m    10.244.0.22    minikube   <none>           <none>
+default                         catalog-mysql-0                                                   1/1     Running   0             85m    10.244.0.21    minikube   <none>           <none>
+default                         checkout-865864d8c4-v8cn6                                         1/1     Running   0             74m    10.244.0.29    minikube   <none>           <none>
+default                         checkout-redis-65964b574b-fb7zb                                   1/1     Running   0             74m    10.244.0.28    minikube   <none>           <none>
+default                         orders-787b468cb6-cc7cm                                           1/1     Running   0             76m    10.244.0.27    minikube   <none>           <none>
+default                         orders-postgresql-0                                               1/1     Running   0             76m    10.244.0.25    minikube   <none>           <none>
+default                         orders-rabbitmq-0                                                 1/1     Running   1 (76m ago)   76m    10.244.0.26    minikube   <none>           <none>
+default                         ui-6b96b4844d-mk2rp                                               1/1     Running   0             72m    10.244.0.30    minikube   <none>           <none>
+kube-system                     coredns-559f6c778d-ttblq                                          1/1     Running   0             131m   10.244.0.3     minikube   <none>           <none>
+kube-system                     etcd-minikube                                                     1/1     Running   0             131m   192.168.49.2   minikube   <none>           <none>
+kube-system                     kindnet-pd7x4                                                     1/1     Running   0             131m   192.168.49.2   minikube   <none>           <none>
+kube-system                     kube-apiserver-minikube                                           1/1     Running   0             131m   192.168.49.2   minikube   <none>           <none>
+kube-system                     kube-controller-manager-minikube                                  1/1     Running   0             131m   192.168.49.2   minikube   <none>           <none>
+kube-system                     kube-proxy-rdz6k                                                  1/1     Running   0             131m   192.168.49.2   minikube   <none>           <none>
+kube-system                     kube-scheduler-minikube                                           1/1     Running   0             131m   192.168.49.2   minikube   <none>           <none>
+kube-system                     storage-provisioner                                               1/1     Running   0             131m   192.168.49.2   minikube   <none>           <none>
+opentelemetry-operator-system   kube-state-metrics-75d6fbc8cc-vksmh                               1/1     Running   0             89m    10.244.0.17    minikube   <none>           <none>
+opentelemetry-operator-system   opentelemetry-kube-stack-cluster-collector-6bd56949bb-s8f6z       1/1     Running   0             89m    10.244.0.19    minikube   <none>           <none>
+opentelemetry-operator-system   opentelemetry-kube-stack-daemon-collector-p8428                   1/1     Running   0             89m    10.244.0.20    minikube   <none>           <none>
+opentelemetry-operator-system   opentelemetry-kube-stack-opentelemetry-operator-799768c59cfj9sw   1/1     Running   0             89m    10.244.0.18    minikube   <none>           <none>

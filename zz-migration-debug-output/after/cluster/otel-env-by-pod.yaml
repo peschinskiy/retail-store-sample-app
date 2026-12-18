@@ -1,0 +1,180 @@
+- pod: carts-6f56587fc5-jfmvt
+  env:
+    - OTEL_NODE_IP:
+        fieldRef:
+          apiVersion: v1
+          fieldPath: status.hostIP
+    - OTEL_POD_IP:
+        fieldRef:
+          apiVersion: v1
+          fieldPath: status.podIP
+    - OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE: delta
+    - OTEL_JAVA_DISABLED_RESOURCE_PROVIDERS: io.opentelemetry.instrumentation.resources.HostResourceProvider
+    - OTEL_LOGS_EXPORTER: none
+    - OTEL_NODE_RESOURCE_DETECTORS: env,process
+    - OTEL_RESOURCE_PROVIDERS_AWS_ENABLED: "false"
+    - OTEL_SDK_DISABLED: "false"
+    - OTEL_SEMCONV_STABILITY_OPT_IN: http,database,rpc,messaging
+    - OTEL_SERVICE_NAME: carts
+    - OTEL_EXPORTER_OTLP_ENDPOINT: http://opentelemetry-kube-stack-daemon-collector.opentelemetry-operator-system.svc.cluster.local:4318
+    - OTEL_RESOURCE_ATTRIBUTES_POD_NAME:
+        fieldRef:
+          apiVersion: v1
+          fieldPath: metadata.name
+    - OTEL_RESOURCE_ATTRIBUTES_POD_UID:
+        fieldRef:
+          apiVersion: v1
+          fieldPath: metadata.uid
+    - OTEL_RESOURCE_ATTRIBUTES_NODE_NAME:
+        fieldRef:
+          apiVersion: v1
+          fieldPath: spec.nodeName
+    - OTEL_PROPAGATORS: tracecontext,baggage
+    - OTEL_TRACES_SAMPLER: parentbased_always_on
+    - OTEL_RESOURCE_ATTRIBUTES: datadog.log.source=java,deployment.environment.name=sandbox,k8s.cluster.name=retail-store-minikube,k8s.container.name=carts,k8s.deployment.name=carts,k8s.deployment.uid=4bb57bda-ff84-42a3-a0e7-a4bb22e6a3b7,k8s.namespace.name=default,k8s.node.name=$(OTEL_RESOURCE_ATTRIBUTES_NODE_NAME),k8s.pod.name=$(OTEL_RESOURCE_ATTRIBUTES_POD_NAME),k8s.pod.uid=$(OTEL_RESOURCE_ATTRIBUTES_POD_UID),k8s.replicaset.name=carts-6f56587fc5,k8s.replicaset.uid=25400eb5-f032-496f-b8cf-0dcb0c0dd82b,service.instance.id=default.$(OTEL_RESOURCE_ATTRIBUTES_POD_NAME).carts,service.namespace=retail-store-sample,service.version=otel
+- pod: carts-dynamodb-5c7cb8db7f-4dzmv
+  env: []
+- pod: catalog-6bc8b47565-g6b7d
+  env:
+    - OTEL_NODE_IP:
+        fieldRef:
+          apiVersion: v1
+          fieldPath: status.hostIP
+    - OTEL_POD_IP:
+        fieldRef:
+          apiVersion: v1
+          fieldPath: status.podIP
+    - OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE: delta
+    - OTEL_JAVA_DISABLED_RESOURCE_PROVIDERS: io.opentelemetry.instrumentation.resources.HostResourceProvider
+    - OTEL_LOGS_EXPORTER: none
+    - OTEL_NODE_RESOURCE_DETECTORS: env,process
+    - OTEL_RESOURCE_PROVIDERS_AWS_ENABLED: "false"
+    - OTEL_SDK_DISABLED: "false"
+    - OTEL_SEMCONV_STABILITY_OPT_IN: http,database,rpc,messaging
+    - OTEL_SERVICE_NAME: catalog
+    - OTEL_EXPORTER_OTLP_ENDPOINT: http://opentelemetry-kube-stack-daemon-collector.opentelemetry-operator-system.svc.cluster.local:4318
+    - OTEL_RESOURCE_ATTRIBUTES_POD_NAME:
+        fieldRef:
+          apiVersion: v1
+          fieldPath: metadata.name
+    - OTEL_RESOURCE_ATTRIBUTES_POD_UID:
+        fieldRef:
+          apiVersion: v1
+          fieldPath: metadata.uid
+    - OTEL_RESOURCE_ATTRIBUTES_NODE_NAME:
+        fieldRef:
+          apiVersion: v1
+          fieldPath: spec.nodeName
+    - OTEL_PROPAGATORS: tracecontext,baggage
+    - OTEL_TRACES_SAMPLER: parentbased_always_on
+    - OTEL_RESOURCE_ATTRIBUTES: datadog.log.source=go,deployment.environment.name=sandbox,k8s.cluster.name=retail-store-minikube,k8s.container.name=catalog,k8s.deployment.name=catalog,k8s.deployment.uid=3313ddbc-e5be-4761-8a07-7a85c79a6c5e,k8s.namespace.name=default,k8s.node.name=$(OTEL_RESOURCE_ATTRIBUTES_NODE_NAME),k8s.pod.name=$(OTEL_RESOURCE_ATTRIBUTES_POD_NAME),k8s.pod.uid=$(OTEL_RESOURCE_ATTRIBUTES_POD_UID),k8s.replicaset.name=catalog-6bc8b47565,k8s.replicaset.uid=2060e765-f858-4acf-b3ad-e9fb9f645381,service.instance.id=default.$(OTEL_RESOURCE_ATTRIBUTES_POD_NAME).catalog,service.namespace=retail-store-sample,service.version=1.6.3
+- pod: catalog-mysql-0
+  env: []
+- pod: checkout-865864d8c4-v8cn6
+  env:
+    - OTEL_NODE_IP:
+        fieldRef:
+          apiVersion: v1
+          fieldPath: status.hostIP
+    - OTEL_POD_IP:
+        fieldRef:
+          apiVersion: v1
+          fieldPath: status.podIP
+    - OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE: delta
+    - OTEL_JAVA_DISABLED_RESOURCE_PROVIDERS: io.opentelemetry.instrumentation.resources.HostResourceProvider
+    - OTEL_LOGS_EXPORTER: none
+    - OTEL_NODE_RESOURCE_DETECTORS: env,process
+    - OTEL_RESOURCE_PROVIDERS_AWS_ENABLED: "false"
+    - OTEL_SDK_DISABLED: "false"
+    - OTEL_SEMCONV_STABILITY_OPT_IN: http,database,rpc,messaging
+    - OTEL_SERVICE_NAME: checkout
+    - OTEL_EXPORTER_OTLP_ENDPOINT: http://opentelemetry-kube-stack-daemon-collector.opentelemetry-operator-system.svc.cluster.local:4318
+    - OTEL_RESOURCE_ATTRIBUTES_POD_NAME:
+        fieldRef:
+          apiVersion: v1
+          fieldPath: metadata.name
+    - OTEL_RESOURCE_ATTRIBUTES_POD_UID:
+        fieldRef:
+          apiVersion: v1
+          fieldPath: metadata.uid
+    - OTEL_RESOURCE_ATTRIBUTES_NODE_NAME:
+        fieldRef:
+          apiVersion: v1
+          fieldPath: spec.nodeName
+    - OTEL_PROPAGATORS: tracecontext,baggage
+    - OTEL_TRACES_SAMPLER: parentbased_always_on
+    - OTEL_RESOURCE_ATTRIBUTES: datadog.log.source=nodejs,deployment.environment.name=sandbox,k8s.cluster.name=retail-store-minikube,k8s.container.name=checkout,k8s.deployment.name=checkout,k8s.deployment.uid=87a1c693-b4cb-4f89-885a-a6b9e8276e05,k8s.namespace.name=default,k8s.node.name=$(OTEL_RESOURCE_ATTRIBUTES_NODE_NAME),k8s.pod.name=$(OTEL_RESOURCE_ATTRIBUTES_POD_NAME),k8s.pod.uid=$(OTEL_RESOURCE_ATTRIBUTES_POD_UID),k8s.replicaset.name=checkout-865864d8c4,k8s.replicaset.uid=e0e5e52b-bff2-4315-ab2b-861e71ff2246,service.instance.id=default.$(OTEL_RESOURCE_ATTRIBUTES_POD_NAME).checkout,service.namespace=retail-store-sample,service.version=1.6.3
+- pod: checkout-redis-65964b574b-fb7zb
+  env: []
+- pod: orders-787b468cb6-cc7cm
+  env:
+    - OTEL_NODE_IP:
+        fieldRef:
+          apiVersion: v1
+          fieldPath: status.hostIP
+    - OTEL_POD_IP:
+        fieldRef:
+          apiVersion: v1
+          fieldPath: status.podIP
+    - OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE: delta
+    - OTEL_JAVA_DISABLED_RESOURCE_PROVIDERS: io.opentelemetry.instrumentation.resources.HostResourceProvider
+    - OTEL_LOGS_EXPORTER: none
+    - OTEL_NODE_RESOURCE_DETECTORS: env,process
+    - OTEL_RESOURCE_PROVIDERS_AWS_ENABLED: "false"
+    - OTEL_SDK_DISABLED: "false"
+    - OTEL_SEMCONV_STABILITY_OPT_IN: http,database,rpc,messaging
+    - OTEL_SERVICE_NAME: orders
+    - OTEL_EXPORTER_OTLP_ENDPOINT: http://opentelemetry-kube-stack-daemon-collector.opentelemetry-operator-system.svc.cluster.local:4318
+    - OTEL_RESOURCE_ATTRIBUTES_POD_NAME:
+        fieldRef:
+          apiVersion: v1
+          fieldPath: metadata.name
+    - OTEL_RESOURCE_ATTRIBUTES_POD_UID:
+        fieldRef:
+          apiVersion: v1
+          fieldPath: metadata.uid
+    - OTEL_RESOURCE_ATTRIBUTES_NODE_NAME:
+        fieldRef:
+          apiVersion: v1
+          fieldPath: spec.nodeName
+    - OTEL_PROPAGATORS: tracecontext,baggage
+    - OTEL_TRACES_SAMPLER: parentbased_always_on
+    - OTEL_RESOURCE_ATTRIBUTES: datadog.log.source=java,deployment.environment.name=sandbox,k8s.cluster.name=retail-store-minikube,k8s.container.name=orders,k8s.deployment.name=orders,k8s.deployment.uid=fecb1dbf-3ee7-4a23-88d3-953129e30482,k8s.namespace.name=default,k8s.node.name=$(OTEL_RESOURCE_ATTRIBUTES_NODE_NAME),k8s.pod.name=$(OTEL_RESOURCE_ATTRIBUTES_POD_NAME),k8s.pod.uid=$(OTEL_RESOURCE_ATTRIBUTES_POD_UID),k8s.replicaset.name=orders-787b468cb6,k8s.replicaset.uid=03ff7e37-de30-4052-9c95-4e99e73d3226,service.instance.id=default.$(OTEL_RESOURCE_ATTRIBUTES_POD_NAME).orders,service.namespace=retail-store-sample,service.version=1.6.3
+- pod: orders-postgresql-0
+  env: []
+- pod: orders-rabbitmq-0
+  env: []
+- pod: ui-6b96b4844d-mk2rp
+  env:
+    - OTEL_NODE_IP:
+        fieldRef:
+          apiVersion: v1
+          fieldPath: status.hostIP
+    - OTEL_POD_IP:
+        fieldRef:
+          apiVersion: v1
+          fieldPath: status.podIP
+    - OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE: delta
+    - OTEL_JAVA_DISABLED_RESOURCE_PROVIDERS: io.opentelemetry.instrumentation.resources.HostResourceProvider
+    - OTEL_LOGS_EXPORTER: none
+    - OTEL_NODE_RESOURCE_DETECTORS: env,process
+    - OTEL_RESOURCE_PROVIDERS_AWS_ENABLED: "false"
+    - OTEL_SDK_DISABLED: "false"
+    - OTEL_SEMCONV_STABILITY_OPT_IN: http,database,rpc,messaging
+    - OTEL_SERVICE_NAME: ui
+    - OTEL_EXPORTER_OTLP_ENDPOINT: http://opentelemetry-kube-stack-daemon-collector.opentelemetry-operator-system.svc.cluster.local:4318
+    - OTEL_RESOURCE_ATTRIBUTES_POD_NAME:
+        fieldRef:
+          apiVersion: v1
+          fieldPath: metadata.name
+    - OTEL_RESOURCE_ATTRIBUTES_POD_UID:
+        fieldRef:
+          apiVersion: v1
+          fieldPath: metadata.uid
+    - OTEL_RESOURCE_ATTRIBUTES_NODE_NAME:
+        fieldRef:
+          apiVersion: v1
+          fieldPath: spec.nodeName
+    - OTEL_PROPAGATORS: tracecontext,baggage
+    - OTEL_TRACES_SAMPLER: parentbased_always_on
+    - OTEL_RESOURCE_ATTRIBUTES: datadog.log.source=java,deployment.environment.name=sandbox,k8s.cluster.name=retail-store-minikube,k8s.container.name=ui,k8s.deployment.name=ui,k8s.deployment.uid=0a252a72-c827-4ca6-8477-e4cdcc0d6209,k8s.namespace.name=default,k8s.node.name=$(OTEL_RESOURCE_ATTRIBUTES_NODE_NAME),k8s.pod.name=$(OTEL_RESOURCE_ATTRIBUTES_POD_NAME),k8s.pod.uid=$(OTEL_RESOURCE_ATTRIBUTES_POD_UID),k8s.replicaset.name=ui-6b96b4844d,k8s.replicaset.uid=88c41004-f4be-44d3-b32e-f83bcadb5337,service.instance.id=default.$(OTEL_RESOURCE_ATTRIBUTES_POD_NAME).ui,service.namespace=retail-store-sample,service.version=1.6.3

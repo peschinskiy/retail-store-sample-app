@@ -1,0 +1,88 @@
+--- /Users/igor.peschinskii/projects/retail-store-sample-app/zz-migration-debug-output/reference/upstream-values-146dc86a9cb7d17b2c12e0be9d2ab32dbe09fe22.yaml	2026-12-18 17:46:25
++++ /Users/igor.peschinskii/projects/retail-store-sample-app/zz-migration-debug-output/reference/upstream-values-v0.1.1.yaml	2026-12-18 17:46:25
+@@ -1,20 +1,9 @@
+ # Generated from ../values.yaml.tmpl by "make generate" in the parent folder: don't edit this file.
+ # Edit values.yaml.tmpl, then run "make generate" to regenerate upstream/values.yaml, ddot/values.yaml, and the
+ # rendered examples.
+-# Keep clusterName empty, and set the cluster name with resourceAttributes.k8s.cluster.name below. The chart's
+-# clusterName only goes in the OpenTelemetry Collectors' OTEL_RESOURCE_ATTRIBUTES: it reaches the workloads' telemetry
+-# only through the env detector of resource detection, where its default, unknown_k8s_cluster, would win over the
+-# cluster name of the eks, aks, and gcp detectors. Empty, it replaces that default
+-# (https://github.com/open-telemetry/opentelemetry-helm-charts/issues/2605).
+ clusterName: ""
+ 
+-# The chart sets these attributes in every pipeline of the OpenTelemetry Collectors and in the Instrumentation, for the
+-# workloads that the OpenTelemetry Operator instruments.
+ resourceAttributes:
+-  # The cluster name, the same as the Datadog Agent's clusterName. Not needed on EKS, GKE, and AKS with the resource
+-  # detection preset of the cluster, which discovers it.
+-  # k8s.cluster.name: <CLUSTER_NAME>
+-
+   # Set the environment of this cluster. With resourceAttributesAction: insert, this value is a default: the
+   # OpenTelemetry Collectors keep the deployment.environment.name that workloads set
+   # themselves.
+@@ -34,8 +23,8 @@
+ kube-state-metrics:
+   fullnameOverride: kube-state-metrics
+ 
+-# Shared defaults merged into every OpenTelemetry Collector. env detector stays off (it
+-# would stamp the OpenTelemetry Collector pod's identity on incoming telemetry); for clouds
++# Shared defaults merged into every collector. env detector stays off (it
++# would stamp the collector pod's identity on incoming telemetry); for clouds
+ # not supported by the resource detection processor, set k8s.cluster.name via
+ # a resource/cluster processor (see README).
+ defaultCRConfig:
+@@ -112,7 +101,7 @@
+         deployment_type: gateway
+     service:
+       extensions: [health_check, datadog]
+-      # Loop the OpenTelemetry Collector's internal metrics through the OTLP receiver for unified tagging.
++      # Loop collector metrics through the OTLP receiver for unified tagging.
+       # Logs are picked up by the daemon's filelog receiver — no loopback (avoids dup).
+       telemetry:
+         metrics:
+@@ -213,7 +202,7 @@
+                 - delete_key(attributes, "service")
+                 - set(attributes["kube_cronjob"], attributes["cronjob"])
+                 - delete_key(attributes, "cronjob")
+-            # Report the running restart total as a gauge, matching the Datadog Agent's
++            # Report the running restart total as a gauge, matching the Agent's
+             # kubernetes_state.container.restarts. Must run before cumulative_to_delta.
+             - context: metric
+               statements:
+@@ -341,7 +330,7 @@
+       hostMetrics:
+         enabled: true
+       # Chart's daemon defaults enable env disable it.
+-      # env would stamp the OpenTelemetry Collector pod's own identity (k8s.pod.name/namespace/ip,
++      # env would stamp the collector pod's own identity (k8s.pod.name/namespace/ip,
+       # node.name, host.name) on incoming telemetry.
+       resourceDetection:
+         env:
+@@ -622,7 +611,7 @@
+ 
+     # The ddot-ebpf image is a dedicated distribution: its binary may not
+     # include the shared defaultCRConfig components. Isolation keeps the shared
+-    # config, presets, and targetAllocator from being merged into this OpenTelemetry Collector.
++    # config, presets, and targetAllocator from being merged into this collector.
+     inheritDefaultCRConfig: false
+ 
+     image:
+@@ -735,7 +724,7 @@
+           endpoint: "[${env:OTEL_K8S_POD_IP}]:13133"
+ 
+       receivers:
+-        # OTLP receiver for the OpenTelemetry Collector's self-telemetry metrics forwarded to Datadog.
++        # OTLP receiver for collector self-telemetry metrics forwarded to Datadog.
+         otlp:
+           protocols:
+             grpc: {}
+@@ -786,7 +775,7 @@
+     - name: OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE
+       value: delta
+   exporter:
+-    # Daemon OpenTelemetry Collector Service DNS. Update the OpenTelemetry Collector name and namespace
++    # Daemon collector Service DNS. Update the collector name and namespace
+     # to match your install: http://<helm-release-name>-daemon-collector.<namespace>.svc.cluster.local:4318
+     endpoint: http://opentelemetry-kube-stack-daemon-collector.opentelemetry-operator-system.svc.cluster.local:4318
+   sampler:

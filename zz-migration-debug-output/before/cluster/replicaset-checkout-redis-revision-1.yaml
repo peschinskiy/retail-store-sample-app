@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  annotations:
+    deployment.kubernetes.io/desired-replicas: "1"
+    deployment.kubernetes.io/max-replicas: "2"
+    deployment.kubernetes.io/revision: "1"
+  creationTimestamp: "2026-12-18T14:34:39Z"
+  generation: 2
+  labels:
+    app.kubernetes.io/component: redis
+    app.kubernetes.io/instance: checkout
+    app.kubernetes.io/name: checkout
+    app.kubernetes.io/owner: retail-store-sample
+    pod-template-hash: 5f4666946f
+  name: checkout-redis-5f4666946f
+  namespace: default
+  ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Deployment
+      name: checkout-redis
+      uid: 8f47761c-79e3-402b-b1e4-4b2e6a4ff764
+  resourceVersion: "5258"
+  uid: 8d39d5c9-e51d-4e18-90dc-89588c9c5ca0
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: redis
+      app.kubernetes.io/instance: checkout
+      app.kubernetes.io/name: checkout
+      app.kubernetes.io/owner: retail-store-sample
+      pod-template-hash: 5f4666946f
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/component: redis
+        app.kubernetes.io/instance: checkout
+        app.kubernetes.io/name: checkout
+        app.kubernetes.io/owner: retail-store-sample
+        pod-template-hash: 5f4666946f
+    spec:
+      containers:
+        - image: redis:6.0-alpine
+          imagePullPolicy: IfNotPresent
+          name: redis
+          ports:
+            - containerPort: 6379
+              name: redis
+              protocol: TCP
+          resources: {}
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30
+status:
+  observedGeneration: 2
+  replicas: 0
+  terminatingReplicas: 0

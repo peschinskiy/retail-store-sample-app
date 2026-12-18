@@ -1,0 +1,1590 @@
+apiVersion: v1
+items:
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      annotations:
+        deployment.kubernetes.io/revision: "2"
+      creationTimestamp: "2026-12-18T14:34:37Z"
+      generation: 2
+      labels:
+        app.kubernetes.io/component: service
+        app.kubernetes.io/instance: carts
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: carts
+        app.kubernetes.io/owner: retail-store-sample
+        helm.sh/chart: carts-1.6.3
+      name: carts
+      namespace: default
+      resourceVersion: "4710"
+      uid: 4bb57bda-ff84-42a3-a0e7-a4bb22e6a3b7
+    spec:
+      progressDeadlineSeconds: 600
+      replicas: 1
+      revisionHistoryLimit: 10
+      selector:
+        matchLabels:
+          app.kubernetes.io/component: service
+          app.kubernetes.io/instance: carts
+          app.kubernetes.io/name: carts
+          app.kubernetes.io/owner: retail-store-sample
+      strategy:
+        rollingUpdate:
+          maxSurge: 25%
+          maxUnavailable: 1
+        type: RollingUpdate
+      template:
+        metadata:
+          annotations:
+            instrumentation.opentelemetry.io/inject-sdk: opentelemetry-operator-system/opentelemetry-kube-stack
+            prometheus.io/path: /actuator/prometheus
+            prometheus.io/port: "8080"
+            prometheus.io/scrape: "true"
+            resource.opentelemetry.io/datadog.log.source: java
+            resource.opentelemetry.io/service.name: carts
+            resource.opentelemetry.io/service.namespace: retail-store-sample
+          labels:
+            app.kubernetes.io/component: service
+            app.kubernetes.io/instance: carts
+            app.kubernetes.io/name: carts
+            app.kubernetes.io/owner: retail-store-sample
+        spec:
+          containers:
+            - env:
+                - name: JAVA_OPTS
+                  value: -XX:MaxRAMPercentage=75.0 -Djava.security.egd=file:/dev/urandom
+              envFrom:
+                - configMapRef:
+                    name: carts
+              image: retail-store-sample-cart:otel
+              imagePullPolicy: IfNotPresent
+              name: carts
+              ports:
+                - containerPort: 8080
+                  name: http
+                  protocol: TCP
+              readinessProbe:
+                failureThreshold: 3
+                httpGet:
+                  path: /actuator/health/readiness
+                  port: 8080
+                  scheme: HTTP
+                initialDelaySeconds: 10
+                periodSeconds: 10
+                successThreshold: 1
+                timeoutSeconds: 1
+              resources:
+                limits:
+                  memory: 512Mi
+                requests:
+                  cpu: 256m
+                  memory: 512Mi
+              securityContext:
+                capabilities:
+                  drop:
+                    - ALL
+                readOnlyRootFilesystem: true
+                runAsNonRoot: true
+                runAsUser: 1000
+              terminationMessagePath: /dev/termination-log
+              terminationMessagePolicy: File
+              volumeMounts:
+                - mountPath: /tmp
+                  name: tmp-volume
+          dnsPolicy: ClusterFirst
+          restartPolicy: Always
+          schedulerName: default-scheduler
+          securityContext:
+            fsGroup: 1000
+          serviceAccount: carts
+          serviceAccountName: carts
+          terminationGracePeriodSeconds: 30
+          volumes:
+            - emptyDir:
+                medium: Memory
+              name: tmp-volume
+    status:
+      availableReplicas: 1
+      conditions:
+        - lastTransitionTime: "2026-12-18T14:34:39Z"
+          lastUpdateTime: "2026-12-18T14:34:39Z"
+          message: Deployment has minimum availability.
+          reason: MinimumReplicasAvailable
+          status: "True"
+          type: Available
+        - lastTransitionTime: "2026-12-18T14:34:38Z"
+          lastUpdateTime: "2026-12-18T15:27:46Z"
+          message: ReplicaSet "carts-6f56587fc5" has successfully progressed.
+          reason: NewReplicaSetAvailable
+          status: "True"
+          type: Progressing
+      observedGeneration: 2
+      readyReplicas: 1
+      replicas: 1
+      terminatingReplicas: 0
+      updatedReplicas: 1
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      annotations:
+        deployment.kubernetes.io/revision: "2"
+      creationTimestamp: "2026-12-18T14:34:37Z"
+      generation: 2
+      labels:
+        app.kubernetes.io/component: dynamodb
+        app.kubernetes.io/instance: carts
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: carts
+        app.kubernetes.io/owner: retail-store-sample
+        helm.sh/chart: carts-1.6.3
+      name: carts-dynamodb
+      namespace: default
+      resourceVersion: "4675"
+      uid: 8bb8d1bb-f70f-4d23-97df-a0c3f776cd9a
+    spec:
+      progressDeadlineSeconds: 600
+      replicas: 1
+      revisionHistoryLimit: 10
+      selector:
+        matchLabels:
+          app.kubernetes.io/component: dynamodb
+          app.kubernetes.io/instance: carts
+          app.kubernetes.io/name: carts
+          app.kubernetes.io/owner: retail-store-sample
+      strategy:
+        rollingUpdate:
+          maxSurge: 25%
+          maxUnavailable: 25%
+        type: RollingUpdate
+      template:
+        metadata:
+          annotations:
+            resource.opentelemetry.io/datadog.log.source: java
+            resource.opentelemetry.io/service.name: carts-dynamodb
+            resource.opentelemetry.io/service.namespace: retail-store-sample
+          labels:
+            app.kubernetes.io/component: dynamodb
+            app.kubernetes.io/instance: carts
+            app.kubernetes.io/name: carts
+            app.kubernetes.io/owner: retail-store-sample
+        spec:
+          containers:
+            - image: public.ecr.aws/aws-dynamodb-local/aws-dynamodb-local:1.25.1
+              imagePullPolicy: IfNotPresent
+              name: dynamodb
+              ports:
+                - containerPort: 8000
+                  name: dynamodb
+                  protocol: TCP
+              resources: {}
+              terminationMessagePath: /dev/termination-log
+              terminationMessagePolicy: File
+          dnsPolicy: ClusterFirst
+          restartPolicy: Always
+          schedulerName: default-scheduler
+          securityContext: {}
+          terminationGracePeriodSeconds: 30
+    status:
+      availableReplicas: 1
+      conditions:
+        - lastTransitionTime: "2026-12-18T14:35:19Z"
+          lastUpdateTime: "2026-12-18T14:35:19Z"
+          message: Deployment has minimum availability.
+          reason: MinimumReplicasAvailable
+          status: "True"
+          type: Available
+        - lastTransitionTime: "2026-12-18T14:34:38Z"
+          lastUpdateTime: "2026-12-18T15:27:33Z"
+          message: ReplicaSet "carts-dynamodb-5c7cb8db7f" has successfully progressed.
+          reason: NewReplicaSetAvailable
+          status: "True"
+          type: Progressing
+      observedGeneration: 2
+      readyReplicas: 1
+      replicas: 1
+      terminatingReplicas: 0
+      updatedReplicas: 1
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      annotations:
+        deployment.kubernetes.io/revision: "2"
+      creationTimestamp: "2026-12-18T14:34:37Z"
+      generation: 2
+      labels:
+        app.kubernetes.io/component: service
+        app.kubernetes.io/instance: catalog
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: catalog
+        app.kubernetes.io/owner: retail-store-sample
+        helm.sh/chart: catalog-1.6.3
+      name: catalog
+      namespace: default
+      resourceVersion: "3982"
+      uid: 3313ddbc-e5be-4761-8a07-7a85c79a6c5e
+    spec:
+      progressDeadlineSeconds: 600
+      replicas: 1
+      revisionHistoryLimit: 10
+      selector:
+        matchLabels:
+          app.kubernetes.io/component: service
+          app.kubernetes.io/instance: catalog
+          app.kubernetes.io/name: catalog
+          app.kubernetes.io/owner: retail-store-sample
+      strategy:
+        rollingUpdate:
+          maxSurge: 25%
+          maxUnavailable: 1
+        type: RollingUpdate
+      template:
+        metadata:
+          annotations:
+            instrumentation.opentelemetry.io/inject-sdk: opentelemetry-operator-system/opentelemetry-kube-stack
+            prometheus.io/path: /metrics
+            prometheus.io/port: "8080"
+            prometheus.io/scrape: "true"
+            resource.opentelemetry.io/datadog.log.source: go
+            resource.opentelemetry.io/service.name: catalog
+            resource.opentelemetry.io/service.namespace: retail-store-sample
+          labels:
+            app.kubernetes.io/component: service
+            app.kubernetes.io/instance: catalog
+            app.kubernetes.io/name: catalog
+            app.kubernetes.io/owner: retail-store-sample
+        spec:
+          containers:
+            - envFrom:
+                - configMapRef:
+                    name: catalog
+                - secretRef:
+                    name: catalog-db
+              image: public.ecr.aws/aws-containers/retail-store-sample-catalog:1.6.3
+              imagePullPolicy: IfNotPresent
+              name: catalog
+              ports:
+                - containerPort: 8080
+                  name: http
+                  protocol: TCP
+              readinessProbe:
+                failureThreshold: 3
+                httpGet:
+                  path: /health
+                  port: 8080
+                  scheme: HTTP
+                periodSeconds: 10
+                successThreshold: 1
+                timeoutSeconds: 1
+              resources:
+                limits:
+                  memory: 256Mi
+                requests:
+                  cpu: 256m
+                  memory: 256Mi
+              securityContext:
+                capabilities:
+                  drop:
+                    - ALL
+                readOnlyRootFilesystem: true
+                runAsNonRoot: true
+                runAsUser: 1000
+              terminationMessagePath: /dev/termination-log
+              terminationMessagePolicy: File
+              volumeMounts:
+                - mountPath: /tmp
+                  name: tmp-volume
+          dnsPolicy: ClusterFirst
+          restartPolicy: Always
+          schedulerName: default-scheduler
+          securityContext:
+            fsGroup: 1000
+          serviceAccount: catalog
+          serviceAccountName: catalog
+          terminationGracePeriodSeconds: 30
+          volumes:
+            - emptyDir:
+                medium: Memory
+              name: tmp-volume
+    status:
+      availableReplicas: 1
+      conditions:
+        - lastTransitionTime: "2026-12-18T14:34:39Z"
+          lastUpdateTime: "2026-12-18T14:34:39Z"
+          message: Deployment has minimum availability.
+          reason: MinimumReplicasAvailable
+          status: "True"
+          type: Available
+        - lastTransitionTime: "2026-12-18T14:34:39Z"
+          lastUpdateTime: "2026-12-18T15:20:56Z"
+          message: ReplicaSet "catalog-6bc8b47565" has successfully progressed.
+          reason: NewReplicaSetAvailable
+          status: "True"
+          type: Progressing
+      observedGeneration: 2
+      readyReplicas: 1
+      replicas: 1
+      terminatingReplicas: 0
+      updatedReplicas: 1
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      annotations:
+        deployment.kubernetes.io/revision: "2"
+      creationTimestamp: "2026-12-18T14:34:37Z"
+      generation: 2
+      labels:
+        app.kubernetes.io/component: service
+        app.kubernetes.io/instance: checkout
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: checkout
+        app.kubernetes.io/owner: retail-store-sample
+        helm.sh/chart: checkout-1.6.3
+      name: checkout
+      namespace: default
+      resourceVersion: "5299"
+      uid: 87a1c693-b4cb-4f89-885a-a6b9e8276e05
+    spec:
+      progressDeadlineSeconds: 600
+      replicas: 1
+      revisionHistoryLimit: 10
+      selector:
+        matchLabels:
+          app.kubernetes.io/component: service
+          app.kubernetes.io/instance: checkout
+          app.kubernetes.io/name: checkout
+          app.kubernetes.io/owner: retail-store-sample
+      strategy:
+        rollingUpdate:
+          maxSurge: 25%
+          maxUnavailable: 1
+        type: RollingUpdate
+      template:
+        metadata:
+          annotations:
+            instrumentation.opentelemetry.io/inject-sdk: opentelemetry-operator-system/opentelemetry-kube-stack
+            prometheus.io/path: /metrics
+            prometheus.io/port: "8080"
+            prometheus.io/scrape: "true"
+            resource.opentelemetry.io/datadog.log.source: nodejs
+            resource.opentelemetry.io/service.name: checkout
+            resource.opentelemetry.io/service.namespace: retail-store-sample
+          labels:
+            app.kubernetes.io/component: service
+            app.kubernetes.io/instance: checkout
+            app.kubernetes.io/name: checkout
+            app.kubernetes.io/owner: retail-store-sample
+        spec:
+          containers:
+            - envFrom:
+                - configMapRef:
+                    name: checkout
+              image: public.ecr.aws/aws-containers/retail-store-sample-checkout:1.6.3
+              imagePullPolicy: IfNotPresent
+              name: checkout
+              ports:
+                - containerPort: 8080
+                  name: http
+                  protocol: TCP
+              readinessProbe:
+                failureThreshold: 3
+                httpGet:
+                  path: /health
+                  port: 8080
+                  scheme: HTTP
+                periodSeconds: 10
+                successThreshold: 1
+                timeoutSeconds: 1
+              resources:
+                limits:
+                  memory: 256Mi
+                requests:
+                  cpu: 128m
+                  memory: 256Mi
+              securityContext:
+                capabilities:
+                  drop:
+                    - ALL
+                readOnlyRootFilesystem: true
+                runAsNonRoot: true
+                runAsUser: 1000
+              terminationMessagePath: /dev/termination-log
+              terminationMessagePolicy: File
+              volumeMounts:
+                - mountPath: /tmp
+                  name: tmp-volume
+          dnsPolicy: ClusterFirst
+          restartPolicy: Always
+          schedulerName: default-scheduler
+          securityContext:
+            fsGroup: 1000
+          serviceAccount: checkout
+          serviceAccountName: checkout
+          terminationGracePeriodSeconds: 30
+          volumes:
+            - emptyDir:
+                medium: Memory
+              name: tmp-volume
+    status:
+      availableReplicas: 1
+      conditions:
+        - lastTransitionTime: "2026-12-18T14:34:39Z"
+          lastUpdateTime: "2026-12-18T14:34:39Z"
+          message: Deployment has minimum availability.
+          reason: MinimumReplicasAvailable
+          status: "True"
+          type: Available
+        - lastTransitionTime: "2026-12-18T14:34:39Z"
+          lastUpdateTime: "2026-12-18T15:31:55Z"
+          message: ReplicaSet "checkout-865864d8c4" has successfully progressed.
+          reason: NewReplicaSetAvailable
+          status: "True"
+          type: Progressing
+      observedGeneration: 2
+      readyReplicas: 1
+      replicas: 1
+      terminatingReplicas: 0
+      updatedReplicas: 1
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      annotations:
+        deployment.kubernetes.io/revision: "2"
+      creationTimestamp: "2026-12-18T14:34:37Z"
+      generation: 2
+      labels:
+        app.kubernetes.io/component: redis
+        app.kubernetes.io/instance: checkout
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: checkout
+        app.kubernetes.io/owner: retail-store-sample
+        helm.sh/chart: checkout-1.6.3
+      name: checkout-redis
+      namespace: default
+      resourceVersion: "5260"
+      uid: 8f47761c-79e3-402b-b1e4-4b2e6a4ff764
+    spec:
+      progressDeadlineSeconds: 600
+      replicas: 1
+      revisionHistoryLimit: 10
+      selector:
+        matchLabels:
+          app.kubernetes.io/component: redis
+          app.kubernetes.io/instance: checkout
+          app.kubernetes.io/name: checkout
+          app.kubernetes.io/owner: retail-store-sample
+      strategy:
+        rollingUpdate:
+          maxSurge: 25%
+          maxUnavailable: 25%
+        type: RollingUpdate
+      template:
+        metadata:
+          annotations:
+            resource.opentelemetry.io/datadog.log.source: redis
+            resource.opentelemetry.io/service.name: checkout-redis
+            resource.opentelemetry.io/service.namespace: retail-store-sample
+          labels:
+            app.kubernetes.io/component: redis
+            app.kubernetes.io/instance: checkout
+            app.kubernetes.io/name: checkout
+            app.kubernetes.io/owner: retail-store-sample
+        spec:
+          containers:
+            - image: redis:6.0-alpine
+              imagePullPolicy: IfNotPresent
+              name: redis
+              ports:
+                - containerPort: 6379
+                  name: redis
+                  protocol: TCP
+              resources: {}
+              terminationMessagePath: /dev/termination-log
+              terminationMessagePolicy: File
+          dnsPolicy: ClusterFirst
+          restartPolicy: Always
+          schedulerName: default-scheduler
+          securityContext: {}
+          terminationGracePeriodSeconds: 30
+    status:
+      availableReplicas: 1
+      conditions:
+        - lastTransitionTime: "2026-12-18T14:34:57Z"
+          lastUpdateTime: "2026-12-18T14:34:57Z"
+          message: Deployment has minimum availability.
+          reason: MinimumReplicasAvailable
+          status: "True"
+          type: Available
+        - lastTransitionTime: "2026-12-18T14:34:39Z"
+          lastUpdateTime: "2026-12-18T15:31:44Z"
+          message: ReplicaSet "checkout-redis-65964b574b" has successfully progressed.
+          reason: NewReplicaSetAvailable
+          status: "True"
+          type: Progressing
+      observedGeneration: 2
+      readyReplicas: 1
+      replicas: 1
+      terminatingReplicas: 0
+      updatedReplicas: 1
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      annotations:
+        deployment.kubernetes.io/revision: "2"
+      creationTimestamp: "2026-12-18T14:34:37Z"
+      generation: 2
+      labels:
+        app.kubernetes.io/component: service
+        app.kubernetes.io/instance: orders
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: orders
+        app.kubernetes.io/owner: retail-store-sample
+        helm.sh/chart: orders-1.6.3
+      name: orders
+      namespace: default
+      resourceVersion: "5035"
+      uid: fecb1dbf-3ee7-4a23-88d3-953129e30482
+    spec:
+      progressDeadlineSeconds: 600
+      replicas: 1
+      revisionHistoryLimit: 10
+      selector:
+        matchLabels:
+          app.kubernetes.io/component: service
+          app.kubernetes.io/instance: orders
+          app.kubernetes.io/name: orders
+          app.kubernetes.io/owner: retail-store-sample
+      strategy:
+        rollingUpdate:
+          maxSurge: 25%
+          maxUnavailable: 1
+        type: RollingUpdate
+      template:
+        metadata:
+          annotations:
+            instrumentation.opentelemetry.io/inject-sdk: opentelemetry-operator-system/opentelemetry-kube-stack
+            prometheus.io/path: /actuator/prometheus
+            prometheus.io/port: "8080"
+            prometheus.io/scrape: "true"
+            resource.opentelemetry.io/datadog.log.source: java
+            resource.opentelemetry.io/service.name: orders
+            resource.opentelemetry.io/service.namespace: retail-store-sample
+          labels:
+            app.kubernetes.io/component: service
+            app.kubernetes.io/instance: orders
+            app.kubernetes.io/name: orders
+            app.kubernetes.io/owner: retail-store-sample
+        spec:
+          containers:
+            - env:
+                - name: JAVA_OPTS
+                  value: -XX:MaxRAMPercentage=75.0 -Djava.security.egd=file:/dev/urandom
+              envFrom:
+                - secretRef:
+                    name: orders-rabbitmq
+                - secretRef:
+                    name: orders-db
+                - configMapRef:
+                    name: orders
+              image: public.ecr.aws/aws-containers/retail-store-sample-orders:1.6.3
+              imagePullPolicy: IfNotPresent
+              name: orders
+              ports:
+                - containerPort: 8080
+                  name: http
+                  protocol: TCP
+              readinessProbe:
+                failureThreshold: 3
+                httpGet:
+                  path: /actuator/health/readiness
+                  port: 8080
+                  scheme: HTTP
+                initialDelaySeconds: 10
+                periodSeconds: 10
+                successThreshold: 1
+                timeoutSeconds: 1
+              resources:
+                limits:
+                  memory: 512Mi
+                requests:
+                  cpu: 256m
+                  memory: 512Mi
+              securityContext:
+                capabilities:
+                  drop:
+                    - ALL
+                readOnlyRootFilesystem: true
+                runAsNonRoot: true
+                runAsUser: 1000
+              terminationMessagePath: /dev/termination-log
+              terminationMessagePolicy: File
+              volumeMounts:
+                - mountPath: /tmp
+                  name: tmp-volume
+          dnsPolicy: ClusterFirst
+          restartPolicy: Always
+          schedulerName: default-scheduler
+          securityContext:
+            fsGroup: 1000
+          serviceAccount: orders
+          serviceAccountName: orders
+          terminationGracePeriodSeconds: 30
+          volumes:
+            - emptyDir:
+                medium: Memory
+              name: tmp-volume
+    status:
+      availableReplicas: 1
+      conditions:
+        - lastTransitionTime: "2026-12-18T14:34:39Z"
+          lastUpdateTime: "2026-12-18T14:34:39Z"
+          message: Deployment has minimum availability.
+          reason: MinimumReplicasAvailable
+          status: "True"
+          type: Available
+        - lastTransitionTime: "2026-12-18T14:34:38Z"
+          lastUpdateTime: "2026-12-18T15:30:00Z"
+          message: ReplicaSet "orders-787b468cb6" has successfully progressed.
+          reason: NewReplicaSetAvailable
+          status: "True"
+          type: Progressing
+      observedGeneration: 2
+      readyReplicas: 1
+      replicas: 1
+      terminatingReplicas: 0
+      updatedReplicas: 1
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      annotations:
+        deployment.kubernetes.io/revision: "2"
+      creationTimestamp: "2026-12-18T14:34:37Z"
+      generation: 2
+      labels:
+        app.kubernetes.io/component: service
+        app.kubernetes.io/instance: ui
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: ui
+        app.kubernetes.io/owner: retail-store-sample
+        helm.sh/chart: ui-1.6.3
+      name: ui
+      namespace: default
+      resourceVersion: "5572"
+      uid: 0a252a72-c827-4ca6-8477-e4cdcc0d6209
+    spec:
+      progressDeadlineSeconds: 600
+      replicas: 1
+      revisionHistoryLimit: 10
+      selector:
+        matchLabels:
+          app.kubernetes.io/component: service
+          app.kubernetes.io/instance: ui
+          app.kubernetes.io/name: ui
+          app.kubernetes.io/owner: retail-store-sample
+      strategy:
+        rollingUpdate:
+          maxSurge: 25%
+          maxUnavailable: 1
+        type: RollingUpdate
+      template:
+        metadata:
+          annotations:
+            instrumentation.opentelemetry.io/inject-sdk: opentelemetry-operator-system/opentelemetry-kube-stack
+            prometheus.io/path: /actuator/prometheus
+            prometheus.io/port: "8080"
+            prometheus.io/scrape: "true"
+            resource.opentelemetry.io/datadog.log.source: java
+            resource.opentelemetry.io/service.name: ui
+            resource.opentelemetry.io/service.namespace: retail-store-sample
+          labels:
+            app.kubernetes.io/component: service
+            app.kubernetes.io/instance: ui
+            app.kubernetes.io/name: ui
+            app.kubernetes.io/owner: retail-store-sample
+        spec:
+          containers:
+            - env:
+                - name: JAVA_OPTS
+                  value: -XX:MaxRAMPercentage=75.0 -Djava.security.egd=file:/dev/urandom
+                - name: METADATA_KUBERNETES_POD_NAME
+                  valueFrom:
+                    fieldRef:
+                      apiVersion: v1
+                      fieldPath: metadata.name
+                - name: METADATA_KUBERNETES_NAMESPACE
+                  valueFrom:
+                    fieldRef:
+                      apiVersion: v1
+                      fieldPath: metadata.namespace
+                - name: METADATA_KUBERNETES_NODE_NAME
+                  valueFrom:
+                    fieldRef:
+                      apiVersion: v1
+                      fieldPath: spec.nodeName
+              envFrom:
+                - configMapRef:
+                    name: ui
+              image: public.ecr.aws/aws-containers/retail-store-sample-ui:1.6.3
+              imagePullPolicy: IfNotPresent
+              name: ui
+              ports:
+                - containerPort: 8080
+                  name: http
+                  protocol: TCP
+              readinessProbe:
+                failureThreshold: 3
+                httpGet:
+                  path: /actuator/health/readiness
+                  port: 8080
+                  scheme: HTTP
+                initialDelaySeconds: 10
+                periodSeconds: 10
+                successThreshold: 1
+                timeoutSeconds: 1
+              resources:
+                limits:
+                  memory: 512Mi
+                requests:
+                  cpu: 128m
+                  memory: 512Mi
+              securityContext:
+                capabilities:
+                  add:
+                    - NET_BIND_SERVICE
+                  drop:
+                    - ALL
+                readOnlyRootFilesystem: true
+                runAsNonRoot: true
+                runAsUser: 1000
+              terminationMessagePath: /dev/termination-log
+              terminationMessagePolicy: File
+              volumeMounts:
+                - mountPath: /tmp
+                  name: tmp-volume
+          dnsPolicy: ClusterFirst
+          restartPolicy: Always
+          schedulerName: default-scheduler
+          securityContext:
+            fsGroup: 1000
+          serviceAccount: ui
+          serviceAccountName: ui
+          terminationGracePeriodSeconds: 30
+          volumes:
+            - emptyDir:
+                medium: Memory
+              name: tmp-volume
+    status:
+      availableReplicas: 1
+      conditions:
+        - lastTransitionTime: "2026-12-18T14:34:39Z"
+          lastUpdateTime: "2026-12-18T14:34:39Z"
+          message: Deployment has minimum availability.
+          reason: MinimumReplicasAvailable
+          status: "True"
+          type: Available
+        - lastTransitionTime: "2026-12-18T14:34:38Z"
+          lastUpdateTime: "2026-12-18T15:34:20Z"
+          message: ReplicaSet "ui-6b96b4844d" has successfully progressed.
+          reason: NewReplicaSetAvailable
+          status: "True"
+          type: Progressing
+      observedGeneration: 2
+      readyReplicas: 1
+      replicas: 1
+      terminatingReplicas: 0
+      updatedReplicas: 1
+  - apiVersion: apps/v1
+    kind: StatefulSet
+    metadata:
+      annotations: {}
+      creationTimestamp: "2026-12-18T14:34:37Z"
+      generation: 2
+      labels:
+        app.kubernetes.io/component: mysql
+        app.kubernetes.io/instance: catalog
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: catalog
+        app.kubernetes.io/owner: retail-store-sample
+        helm.sh/chart: catalog-1.6.3
+      name: catalog-mysql
+      namespace: default
+      resourceVersion: "3909"
+      uid: aa72ee40-7ec4-4da9-8f1b-19566e833a92
+    spec:
+      persistentVolumeClaimRetentionPolicy:
+        whenDeleted: Retain
+        whenScaled: Retain
+      podManagementPolicy: OrderedReady
+      replicas: 1
+      revisionHistoryLimit: 10
+      selector:
+        matchLabels:
+          app.kubernetes.io/component: mysql
+          app.kubernetes.io/instance: catalog
+          app.kubernetes.io/name: catalog
+          app.kubernetes.io/owner: retail-store-sample
+      serviceName: catalog-mysql
+      template:
+        metadata:
+          annotations:
+            resource.opentelemetry.io/datadog.log.source: mysql
+            resource.opentelemetry.io/service.name: catalog-mysql
+            resource.opentelemetry.io/service.namespace: retail-store-sample
+          labels:
+            app.kubernetes.io/component: mysql
+            app.kubernetes.io/instance: catalog
+            app.kubernetes.io/name: catalog
+            app.kubernetes.io/owner: retail-store-sample
+        spec:
+          containers:
+            - env:
+                - name: MYSQL_ROOT_PASSWORD
+                  value: <redacted>
+                - name: MYSQL_DATABASE
+                  value: catalog
+                - name: MYSQL_USER
+                  valueFrom:
+                    secretKeyRef:
+                      key: RETAIL_CATALOG_PERSISTENCE_USER
+                      name: catalog-db
+                - name: MYSQL_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      key: RETAIL_CATALOG_PERSISTENCE_PASSWORD
+                      name: catalog-db
+              image: public.ecr.aws/docker/library/mysql:8.0
+              imagePullPolicy: IfNotPresent
+              name: mysql
+              ports:
+                - containerPort: 3306
+                  name: mysql
+                  protocol: TCP
+              resources: {}
+              terminationMessagePath: /dev/termination-log
+              terminationMessagePolicy: File
+              volumeMounts:
+                - mountPath: /var/lib/mysql
+                  name: data
+          dnsPolicy: ClusterFirst
+          restartPolicy: Always
+          schedulerName: default-scheduler
+          securityContext: {}
+          terminationGracePeriodSeconds: 30
+          volumes:
+            - emptyDir: {}
+              name: data
+      updateStrategy:
+        rollingUpdate:
+          maxUnavailable: 1
+          partition: 0
+        type: RollingUpdate
+    status:
+      availableReplicas: 1
+      collisionCount: 0
+      currentReplicas: 1
+      currentRevision: catalog-mysql-85d8769557
+      observedGeneration: 2
+      readyReplicas: 1
+      replicas: 1
+      updateRevision: catalog-mysql-85d8769557
+      updatedReplicas: 1
+  - apiVersion: apps/v1
+    kind: StatefulSet
+    metadata:
+      annotations: {}
+      creationTimestamp: "2026-12-18T14:34:37Z"
+      generation: 2
+      labels:
+        app.kubernetes.io/component: postgresql
+        app.kubernetes.io/instance: orders
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: orders
+        app.kubernetes.io/owner: retail-store-sample
+        helm.sh/chart: orders-1.6.3
+      name: orders-postgresql
+      namespace: default
+      resourceVersion: "4921"
+      uid: b459dfb6-9774-4d86-bddf-8b1614d7e27e
+    spec:
+      persistentVolumeClaimRetentionPolicy:
+        whenDeleted: Retain
+        whenScaled: Retain
+      podManagementPolicy: OrderedReady
+      replicas: 1
+      revisionHistoryLimit: 10
+      selector:
+        matchLabels:
+          app.kubernetes.io/component: postgresql
+          app.kubernetes.io/instance: orders
+          app.kubernetes.io/name: orders
+          app.kubernetes.io/owner: retail-store-sample
+      serviceName: orders-postgresql
+      template:
+        metadata:
+          annotations:
+            resource.opentelemetry.io/datadog.log.source: postgresql
+            resource.opentelemetry.io/service.name: orders-postgresql
+            resource.opentelemetry.io/service.namespace: retail-store-sample
+          labels:
+            app.kubernetes.io/component: postgresql
+            app.kubernetes.io/instance: orders
+            app.kubernetes.io/name: orders
+            app.kubernetes.io/owner: retail-store-sample
+        spec:
+          containers:
+            - env:
+                - name: POSTGRES_DB
+                  value: orders
+                - name: POSTGRES_USER
+                  valueFrom:
+                    secretKeyRef:
+                      key: RETAIL_ORDERS_PERSISTENCE_USERNAME
+                      name: orders-db
+                - name: POSTGRES_PASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      key: RETAIL_ORDERS_PERSISTENCE_PASSWORD
+                      name: orders-db
+                - name: PGDATA
+                  value: /data/pgdata
+              image: public.ecr.aws/docker/library/postgres:16.1
+              imagePullPolicy: IfNotPresent
+              name: postgresql
+              ports:
+                - containerPort: 5432
+                  name: postgresql
+                  protocol: TCP
+              resources: {}
+              terminationMessagePath: /dev/termination-log
+              terminationMessagePolicy: File
+              volumeMounts:
+                - mountPath: /data
+                  name: data
+          dnsPolicy: ClusterFirst
+          restartPolicy: Always
+          schedulerName: default-scheduler
+          securityContext: {}
+          terminationGracePeriodSeconds: 30
+          volumes:
+            - emptyDir: {}
+              name: data
+      updateStrategy:
+        rollingUpdate:
+          maxUnavailable: 1
+          partition: 0
+        type: RollingUpdate
+    status:
+      availableReplicas: 1
+      collisionCount: 0
+      currentReplicas: 1
+      currentRevision: orders-postgresql-7d88c85899
+      observedGeneration: 2
+      readyReplicas: 1
+      replicas: 1
+      updateRevision: orders-postgresql-7d88c85899
+      updatedReplicas: 1
+  - apiVersion: apps/v1
+    kind: StatefulSet
+    metadata:
+      annotations: {}
+      creationTimestamp: "2026-12-18T14:34:37Z"
+      generation: 2
+      labels:
+        app.kubernetes.io/component: rabbitmq
+        app.kubernetes.io/instance: orders
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: orders
+        app.kubernetes.io/owner: retail-store-sample
+        helm.sh/chart: orders-1.6.3
+      name: orders-rabbitmq
+      namespace: default
+      resourceVersion: "4971"
+      uid: 53fb5ce0-a503-46fd-a674-646d0de808fa
+    spec:
+      persistentVolumeClaimRetentionPolicy:
+        whenDeleted: Retain
+        whenScaled: Retain
+      podManagementPolicy: OrderedReady
+      replicas: 1
+      revisionHistoryLimit: 10
+      selector:
+        matchLabels:
+          app.kubernetes.io/component: rabbitmq
+          app.kubernetes.io/instance: orders
+          app.kubernetes.io/name: orders
+          app.kubernetes.io/owner: retail-store-sample
+      serviceName: orders-rabbitmq
+      template:
+        metadata:
+          annotations:
+            resource.opentelemetry.io/datadog.log.source: rabbitmq
+            resource.opentelemetry.io/service.name: orders-rabbitmq
+            resource.opentelemetry.io/service.namespace: retail-store-sample
+          labels:
+            app.kubernetes.io/component: rabbitmq
+            app.kubernetes.io/instance: orders
+            app.kubernetes.io/name: orders
+            app.kubernetes.io/owner: retail-store-sample
+        spec:
+          containers:
+            - image: public.ecr.aws/docker/library/rabbitmq:3-management
+              imagePullPolicy: IfNotPresent
+              name: rabbitmq
+              ports:
+                - containerPort: 5672
+                  name: amqp
+                  protocol: TCP
+                - containerPort: 15672
+                  name: http
+                  protocol: TCP
+              resources: {}
+              terminationMessagePath: /dev/termination-log
+              terminationMessagePolicy: File
+              volumeMounts:
+                - mountPath: /var/lib/rabbitmq/mnesia
+                  name: data
+          dnsPolicy: ClusterFirst
+          restartPolicy: Always
+          schedulerName: default-scheduler
+          securityContext: {}
+          terminationGracePeriodSeconds: 30
+          volumes:
+            - emptyDir: {}
+              name: data
+      updateStrategy:
+        rollingUpdate:
+          maxUnavailable: 1
+          partition: 0
+        type: RollingUpdate
+    status:
+      availableReplicas: 1
+      collisionCount: 0
+      currentReplicas: 1
+      currentRevision: orders-rabbitmq-849df9495b
+      observedGeneration: 2
+      readyReplicas: 1
+      replicas: 1
+      updateRevision: orders-rabbitmq-849df9495b
+      updatedReplicas: 1
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      annotations: {}
+      creationTimestamp: "2026-12-18T14:34:37Z"
+      labels:
+        app.kubernetes.io/component: service
+        app.kubernetes.io/instance: carts
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: carts
+        app.kubernetes.io/owner: retail-store-sample
+        helm.sh/chart: carts-1.6.3
+      name: carts
+      namespace: default
+      resourceVersion: "338"
+      uid: 7cc8b3a5-2e26-4bcd-9541-10ad32f2aa46
+    spec:
+      clusterIP: 10.100.57.52
+      clusterIPs:
+        - 10.100.57.52
+      internalTrafficPolicy: Cluster
+      ipFamilies:
+        - IPv4
+      ipFamilyPolicy: SingleStack
+      ports:
+        - name: http
+          port: 80
+          protocol: TCP
+          targetPort: http
+      selector:
+        app.kubernetes.io/component: service
+        app.kubernetes.io/instance: carts
+        app.kubernetes.io/name: carts
+        app.kubernetes.io/owner: retail-store-sample
+      sessionAffinity: None
+      type: ClusterIP
+    status:
+      loadBalancer: {}
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      annotations: {}
+      creationTimestamp: "2026-12-18T14:34:37Z"
+      labels:
+        app.kubernetes.io/component: dynamodb
+        app.kubernetes.io/instance: carts
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: carts
+        app.kubernetes.io/owner: retail-store-sample
+        helm.sh/chart: carts-1.6.3
+      name: carts-dynamodb
+      namespace: default
+      resourceVersion: "336"
+      uid: 2ecc32c7-3db7-4107-a5e2-ec87c4e41a4a
+    spec:
+      clusterIP: 10.105.241.103
+      clusterIPs:
+        - 10.105.241.103
+      internalTrafficPolicy: Cluster
+      ipFamilies:
+        - IPv4
+      ipFamilyPolicy: SingleStack
+      ports:
+        - name: dynamodb
+          port: 8000
+          protocol: TCP
+          targetPort: dynamodb
+      selector:
+        app.kubernetes.io/component: dynamodb
+        app.kubernetes.io/instance: carts
+        app.kubernetes.io/name: carts
+        app.kubernetes.io/owner: retail-store-sample
+      sessionAffinity: None
+      type: ClusterIP
+    status:
+      loadBalancer: {}
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      annotations: {}
+      creationTimestamp: "2026-12-18T14:34:37Z"
+      labels:
+        app.kubernetes.io/component: service
+        app.kubernetes.io/instance: catalog
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: catalog
+        app.kubernetes.io/owner: retail-store-sample
+        helm.sh/chart: catalog-1.6.3
+      name: catalog
+      namespace: default
+      resourceVersion: "330"
+      uid: e5695ded-b043-415f-a817-f860d1138e30
+    spec:
+      clusterIP: 10.108.217.56
+      clusterIPs:
+        - 10.108.217.56
+      internalTrafficPolicy: Cluster
+      ipFamilies:
+        - IPv4
+      ipFamilyPolicy: SingleStack
+      ports:
+        - name: http
+          port: 80
+          protocol: TCP
+          targetPort: http
+      selector:
+        app.kubernetes.io/component: service
+        app.kubernetes.io/instance: catalog
+        app.kubernetes.io/name: catalog
+        app.kubernetes.io/owner: retail-store-sample
+      sessionAffinity: None
+      type: ClusterIP
+    status:
+      loadBalancer: {}
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      annotations: {}
+      creationTimestamp: "2026-12-18T14:34:37Z"
+      labels:
+        app.kubernetes.io/component: mysql
+        app.kubernetes.io/instance: catalog
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: catalog
+        app.kubernetes.io/owner: retail-store-sample
+        helm.sh/chart: catalog-1.6.3
+      name: catalog-mysql
+      namespace: default
+      resourceVersion: "328"
+      uid: 38168639-b608-482f-bfec-a365b183e28b
+    spec:
+      clusterIP: 10.111.135.158
+      clusterIPs:
+        - 10.111.135.158
+      internalTrafficPolicy: Cluster
+      ipFamilies:
+        - IPv4
+      ipFamilyPolicy: SingleStack
+      ports:
+        - name: mysql
+          port: 3306
+          protocol: TCP
+          targetPort: mysql
+      selector:
+        app.kubernetes.io/component: mysql
+        app.kubernetes.io/instance: catalog
+        app.kubernetes.io/name: catalog
+        app.kubernetes.io/owner: retail-store-sample
+      sessionAffinity: None
+      type: ClusterIP
+    status:
+      loadBalancer: {}
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      annotations: {}
+      creationTimestamp: "2026-12-18T14:34:37Z"
+      labels:
+        app.kubernetes.io/component: service
+        app.kubernetes.io/instance: checkout
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: checkout
+        app.kubernetes.io/owner: retail-store-sample
+        helm.sh/chart: checkout-1.6.3
+      name: checkout
+      namespace: default
+      resourceVersion: "359"
+      uid: 478728de-4070-4860-b7cd-d30e1d253896
+    spec:
+      clusterIP: 10.110.61.93
+      clusterIPs:
+        - 10.110.61.93
+      internalTrafficPolicy: Cluster
+      ipFamilies:
+        - IPv4
+      ipFamilyPolicy: SingleStack
+      ports:
+        - name: http
+          port: 80
+          protocol: TCP
+          targetPort: http
+      selector:
+        app.kubernetes.io/component: service
+        app.kubernetes.io/instance: checkout
+        app.kubernetes.io/name: checkout
+        app.kubernetes.io/owner: retail-store-sample
+      sessionAffinity: None
+      type: ClusterIP
+    status:
+      loadBalancer: {}
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      annotations: {}
+      creationTimestamp: "2026-12-18T14:34:37Z"
+      labels:
+        app.kubernetes.io/component: redis
+        app.kubernetes.io/instance: checkout
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: checkout
+        app.kubernetes.io/owner: retail-store-sample
+        helm.sh/chart: checkout-1.6.3
+      name: checkout-redis
+      namespace: default
+      resourceVersion: "357"
+      uid: c7a7717e-762f-4251-8a84-faca8f09ebcc
+    spec:
+      clusterIP: 10.103.201.183
+      clusterIPs:
+        - 10.103.201.183
+      internalTrafficPolicy: Cluster
+      ipFamilies:
+        - IPv4
+      ipFamilyPolicy: SingleStack
+      ports:
+        - name: redis
+          port: 6379
+          protocol: TCP
+          targetPort: redis
+      selector:
+        app.kubernetes.io/component: redis
+        app.kubernetes.io/instance: checkout
+        app.kubernetes.io/name: checkout
+        app.kubernetes.io/owner: retail-store-sample
+      sessionAffinity: None
+      type: ClusterIP
+    status:
+      loadBalancer: {}
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      creationTimestamp: "2026-12-18T14:34:31Z"
+      labels:
+        component: apiserver
+        provider: kubernetes
+      name: kubernetes
+      namespace: default
+      resourceVersion: "213"
+      uid: bdbe3d89-6db5-45f0-9008-30f38a409071
+    spec:
+      clusterIP: 10.96.0.1
+      clusterIPs:
+        - 10.96.0.1
+      internalTrafficPolicy: Cluster
+      ipFamilies:
+        - IPv4
+      ipFamilyPolicy: SingleStack
+      ports:
+        - name: https
+          port: 443
+          protocol: TCP
+          targetPort: 8443
+      sessionAffinity: None
+      type: ClusterIP
+    status:
+      loadBalancer: {}
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      annotations: {}
+      creationTimestamp: "2026-12-18T14:34:37Z"
+      labels:
+        app.kubernetes.io/component: service
+        app.kubernetes.io/instance: orders
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: orders
+        app.kubernetes.io/owner: retail-store-sample
+        helm.sh/chart: orders-1.6.3
+      name: orders
+      namespace: default
+      resourceVersion: "350"
+      uid: 578426b0-f26e-4ef9-85f9-1bdae94bf421
+    spec:
+      clusterIP: 10.98.132.104
+      clusterIPs:
+        - 10.98.132.104
+      internalTrafficPolicy: Cluster
+      ipFamilies:
+        - IPv4
+      ipFamilyPolicy: SingleStack
+      ports:
+        - name: http
+          port: 80
+          protocol: TCP
+          targetPort: http
+      selector:
+        app.kubernetes.io/component: service
+        app.kubernetes.io/instance: orders
+        app.kubernetes.io/name: orders
+        app.kubernetes.io/owner: retail-store-sample
+      sessionAffinity: None
+      type: ClusterIP
+    status:
+      loadBalancer: {}
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      annotations: {}
+      creationTimestamp: "2026-12-18T14:34:37Z"
+      labels:
+        app.kubernetes.io/component: postgresql
+        app.kubernetes.io/instance: orders
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: orders
+        app.kubernetes.io/owner: retail-store-sample
+        helm.sh/chart: orders-1.6.3
+      name: orders-postgresql
+      namespace: default
+      resourceVersion: "346"
+      uid: 72e9707d-44ea-4927-affa-6a504fac1901
+    spec:
+      clusterIP: 10.97.49.46
+      clusterIPs:
+        - 10.97.49.46
+      internalTrafficPolicy: Cluster
+      ipFamilies:
+        - IPv4
+      ipFamilyPolicy: SingleStack
+      ports:
+        - name: postgresql
+          port: 5432
+          protocol: TCP
+          targetPort: postgresql
+      selector:
+        app.kubernetes.io/component: postgresql
+        app.kubernetes.io/instance: orders
+        app.kubernetes.io/name: orders
+        app.kubernetes.io/owner: retail-store-sample
+      sessionAffinity: None
+      type: ClusterIP
+    status:
+      loadBalancer: {}
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      annotations: {}
+      creationTimestamp: "2026-12-18T14:34:37Z"
+      labels:
+        app.kubernetes.io/component: rabbitmq
+        app.kubernetes.io/instance: orders
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: orders
+        app.kubernetes.io/owner: retail-store-sample
+        helm.sh/chart: orders-1.6.3
+      name: orders-rabbitmq
+      namespace: default
+      resourceVersion: "348"
+      uid: 8c2bebbd-b285-426e-b051-b9ad95ea8093
+    spec:
+      clusterIP: 10.108.166.213
+      clusterIPs:
+        - 10.108.166.213
+      internalTrafficPolicy: Cluster
+      ipFamilies:
+        - IPv4
+      ipFamilyPolicy: SingleStack
+      ports:
+        - name: amqp
+          port: 5672
+          protocol: TCP
+          targetPort: amqp
+        - name: http
+          port: 15672
+          protocol: TCP
+          targetPort: http
+      selector:
+        app.kubernetes.io/component: rabbitmq
+        app.kubernetes.io/instance: orders
+        app.kubernetes.io/name: orders
+        app.kubernetes.io/owner: retail-store-sample
+      sessionAffinity: None
+      type: ClusterIP
+    status:
+      loadBalancer: {}
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      annotations: {}
+      creationTimestamp: "2026-12-18T14:34:37Z"
+      labels:
+        app.kubernetes.io/component: service
+        app.kubernetes.io/instance: ui
+        app.kubernetes.io/managed-by: Helm
+        app.kubernetes.io/name: ui
+        app.kubernetes.io/owner: retail-store-sample
+        helm.sh/chart: ui-1.6.3
+      name: ui
+      namespace: default
+      resourceVersion: "366"
+      uid: dfd6386f-7dc0-4dd5-bb0c-9b10eb7e4564
+    spec:
+      allocateLoadBalancerNodePorts: true
+      clusterIP: 10.100.103.81
+      clusterIPs:
+        - 10.100.103.81
+      externalTrafficPolicy: Cluster
+      internalTrafficPolicy: Cluster
+      ipFamilies:
+        - IPv4
+      ipFamilyPolicy: SingleStack
+      ports:
+        - name: http
+          nodePort: 31248
+          port: 80
+          protocol: TCP
+          targetPort: http
+      selector:
+        app.kubernetes.io/component: service
+        app.kubernetes.io/instance: ui
+        app.kubernetes.io/name: ui
+        app.kubernetes.io/owner: retail-store-sample
+      sessionAffinity: None
+      type: LoadBalancer
+    status:
+      loadBalancer: {}
+  - apiVersion: v1
+    data:
+      AWS_ACCESS_KEY_ID: <redacted>
+      AWS_SECRET_ACCESS_KEY: <redacted>
+      RETAIL_CART_PERSISTENCE_DYNAMODB_CREATE_TABLE: "true"
+      RETAIL_CART_PERSISTENCE_DYNAMODB_ENDPOINT: http://carts-dynamodb:8000
+      RETAIL_CART_PERSISTENCE_DYNAMODB_TABLE_NAME: Items
+      RETAIL_CART_PERSISTENCE_PROVIDER: dynamodb
+    kind: ConfigMap
+    metadata:
+      annotations: {}
+      creationTimestamp: "2026-12-18T14:34:37Z"
+      name: carts
+      namespace: default
+      resourceVersion: "334"
+      uid: 54fb7412-17e6-40ba-80e6-9aa9f68db6fa
+  - apiVersion: v1
+    data:
+      RETAIL_CATALOG_PERSISTENCE_DB_NAME: catalog
+      RETAIL_CATALOG_PERSISTENCE_ENDPOINT: catalog-mysql:3306
+      RETAIL_CATALOG_PERSISTENCE_PROVIDER: mysql
+      RETAIL_CATALOG_SEARCH_ENABLED: "false"
+    kind: ConfigMap
+    metadata:
+      annotations: {}
+      creationTimestamp: "2026-12-18T14:34:37Z"
+      name: catalog
+      namespace: default
+      resourceVersion: "326"
+      uid: 02d71829-bde0-441f-92d5-9deaeac1910c
+  - apiVersion: v1
+    data:
+      RETAIL_CHECKOUT_ENDPOINTS_ORDERS: http://orders:80
+      RETAIL_CHECKOUT_PERSISTENCE_PROVIDER: redis
+      RETAIL_CHECKOUT_PERSISTENCE_REDIS_URL: redis://checkout-redis:6379
+    kind: ConfigMap
+    metadata:
+      annotations: {}
+      creationTimestamp: "2026-12-18T14:34:37Z"
+      name: checkout
+      namespace: default
+      resourceVersion: "355"
+      uid: 496cee5b-4272-4447-843c-8d95f998d718
+  - apiVersion: v1
+    data:
+      ca.crt: |
+        -----BEGIN CERTIFICATE-----
+        MIIDBjCCAe6gAwIBAgIBATANBgkqhkiG9w0BAQsFADAVMRMwEQYDVQQDEwptaW5p
+        a3ViZUNBMB4XDTI2MDYxODE1MjAyNloXDTM2MDYxNjE1MjAyNlowFTETMBEGA1UE
+        AxMKbWluaWt1YmVDQTCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAKvp
+        tNVXW7UkiEQ8erSI80JW7I5GD5kAv2dXxB4swHzjA/4H3dDFA827OGsS6QJ8I9/H
+        7870clqrtWLHnENvFOmVkSuWCuRYnhMSmPv2xOdRafPcEqCV3e71EbW9XkPnz5/o
+        Qdbj6unwFAXsUfbb31Js2ILCCnqNztNno/cd55nZ5wbhjjzRWAT6oeWKSQ+jOXdD
+        9RxmB0lJnE1H9/+QuJKl+NZx/A08ZrO0f+Jt4yaK40/sqeeQPPdjMZdVPwnr/vKL
+        zgNuMJBFgtxuXvUdyg1C7wzYfDDUn2qyKrEhHL/J34YX7cosFRZgvcVsIQFR81iS
+        WJP9bXaJcMj8sUpt/GkCAwEAAaNhMF8wDgYDVR0PAQH/BAQDAgKkMB0GA1UdJQQW
+        MBQGCCsGAQUFBwMCBggrBgEFBQcDATAPBgNVHRMBAf8EBTADAQH/MB0GA1UdDgQW
+        BBQ5umW7F+OBHUwRnz6jCNp4EiE+ZDANBgkqhkiG9w0BAQsFAAOCAQEAhYh8IgGJ
+        jq+wv/5L4WubOpLnku38uDW7QAHwkmJc5z64FPJusWw8T96zVbtDimGgXXNQcuMc
+        qgDkF7OfvG68x+J5ryJvuDTxGImJvDuJSBHlsJT8jfUPptzdTKXFCBIk4W7C77Gy
+        KBaxYRBF7pfPmzulyZssqLKx395MQI0ssHDUhzJBNl1Wo1moYyoKJZj9uDIbcXVC
+        lvB9bDC1AkmaQEyI78XUnjHM9y1hu+bfu8raa2mN3prX+pNVvOJaGR5URl2RJUhx
+        CLJwphQ3RSTt29ajE4jZ4zLFeKO4Q2rQjWV5ivi4spoPuZIOPqI1+twRqSSujuQT
+        2xkiqZaHuDgEjQ==
+        -----END CERTIFICATE-----
+    kind: ConfigMap
+    metadata:
+      annotations:
+        kubernetes.io/description: Contains a CA bundle that can be used to verify the kube-apiserver when using internal endpoints such as the internal service IP or kubernetes.default.svc. No other usage is guaranteed across distributions of Kubernetes clusters.
+      creationTimestamp: "2026-12-18T14:34:39Z"
+      name: kube-root-ca.crt
+      namespace: default
+      resourceVersion: "411"
+      uid: b5a99b26-0111-4dc5-b6ae-5ec0826b3ec8
+  - apiVersion: v1
+    data:
+      RETAIL_ORDERS_MESSAGING_PROVIDER: rabbitmq
+      RETAIL_ORDERS_MESSAGING_RABBITMQ_ADDRESSES: orders-rabbitmq:5672
+      RETAIL_ORDERS_PERSISTENCE_ENDPOINT: orders-postgresql:5432
+      RETAIL_ORDERS_PERSISTENCE_NAME: orders
+      RETAIL_ORDERS_PERSISTENCE_PROVIDER: postgres
+    kind: ConfigMap
+    metadata:
+      annotations: {}
+      creationTimestamp: "2026-12-18T14:34:37Z"
+      name: orders
+      namespace: default
+      resourceVersion: "344"
+      uid: bb62124a-4460-4e10-a0d4-4f71991e0db4
+  - apiVersion: v1
+    data:
+      RETAIL_UI_ENDPOINTS_CARTS: http://carts
+      RETAIL_UI_ENDPOINTS_CATALOG: http://catalog
+      RETAIL_UI_ENDPOINTS_CHECKOUT: http://checkout
+      RETAIL_UI_ENDPOINTS_ORDERS: http://orders
+      RETAIL_UI_SEARCH_ENABLED: "false"
+      RETAIL_UI_THEME: default
+    kind: ConfigMap
+    metadata:
+      annotations: {}
+      creationTimestamp: "2026-12-18T14:34:37Z"
+      name: ui
+      namespace: default
+      resourceVersion: "363"
+      uid: 9de13af6-148e-4272-9d2b-b024bac4391b
+kind: List
+metadata:
+  resourceVersion: ""

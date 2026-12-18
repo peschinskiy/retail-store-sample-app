@@ -1,0 +1,104 @@
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  annotations:
+    deployment.kubernetes.io/desired-replicas: "1"
+    deployment.kubernetes.io/max-replicas: "2"
+    deployment.kubernetes.io/revision: "1"
+  creationTimestamp: "2026-12-18T14:34:38Z"
+  generation: 2
+  labels:
+    app.kubernetes.io/component: service
+    app.kubernetes.io/instance: catalog
+    app.kubernetes.io/name: catalog
+    app.kubernetes.io/owner: retail-store-sample
+    pod-template-hash: 6f57ddffc8
+  name: catalog-6f57ddffc8
+  namespace: default
+  ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Deployment
+      name: catalog
+      uid: 3313ddbc-e5be-4761-8a07-7a85c79a6c5e
+  resourceVersion: "3949"
+  uid: 5a08dbb5-445e-401e-b11b-afd732e04ca4
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: service
+      app.kubernetes.io/instance: catalog
+      app.kubernetes.io/name: catalog
+      app.kubernetes.io/owner: retail-store-sample
+      pod-template-hash: 6f57ddffc8
+  template:
+    metadata:
+      annotations:
+        prometheus.io/path: /metrics
+        prometheus.io/port: "8080"
+        prometheus.io/scrape: "true"
+      labels:
+        app.kubernetes.io/component: service
+        app.kubernetes.io/instance: catalog
+        app.kubernetes.io/name: catalog
+        app.kubernetes.io/owner: retail-store-sample
+        pod-template-hash: 6f57ddffc8
+    spec:
+      containers:
+        - envFrom:
+            - configMapRef:
+                name: catalog
+            - secretRef:
+                name: catalog-db
+          image: public.ecr.aws/aws-containers/retail-store-sample-catalog:1.6.3
+          imagePullPolicy: IfNotPresent
+          name: catalog
+          ports:
+            - containerPort: 8080
+              name: http
+              protocol: TCP
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /health
+              port: 8080
+              scheme: HTTP
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
+          resources:
+            limits:
+              memory: 256Mi
+            requests:
+              cpu: 256m
+              memory: 256Mi
+          securityContext:
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 1000
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+            - mountPath: /tmp
+              name: tmp-volume
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext:
+        fsGroup: 1000
+      serviceAccount: catalog
+      serviceAccountName: catalog
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - emptyDir:
+            medium: Memory
+          name: tmp-volume
+status:
+  observedGeneration: 2
+  replicas: 0
+  terminatingReplicas: 0
