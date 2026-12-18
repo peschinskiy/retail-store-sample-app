@@ -106,7 +106,8 @@ instrumentation reads `GlobalOpenTelemetry`, which the Spring Boot starter doesn
 released, build carts into minikube and override its image for the `carts` release:
 
 ```sh
-minikube image build -t retail-store-sample-cart:otel src/cart
+# Run from src/cart: with a directory argument, minikube doesn't find the Dockerfile and still exits 0.
+(cd src/cart && minikube image build -t retail-store-sample-cart:otel -f Dockerfile .)
 helmfile template -f src/app/helmfile.yaml --skip-tests -q -l name=carts \
   --set image.repository=retail-store-sample-cart,image.tag=otel \
   | yq 'select(.kind == "Deployment" or .kind == "StatefulSet")' \
