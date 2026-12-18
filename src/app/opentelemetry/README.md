@@ -113,3 +113,34 @@ helmfile template -f src/app/helmfile.yaml --skip-tests -q -l name=carts \
   | yq 'select(.kind == "Deployment" or .kind == "StatefulSet")' \
   | kubectl apply -f -
 ```
+
+## Rollback
+
+Roll back the applications first, then the OpenTelemetry components.
+
+1. Render the charts without `OPENTELEMETRY_INSTRUMENTATION`, one release at a time, and apply their Deployments and
+   StatefulSets, with the same precautions as in step 2: the middleware restarts and loses its data. The new pods
+   have no `OTEL_*` variable, so the SDKs go back to their defaults: off in ui, carts, and orders, not started in
+   catalog, and exporting nowhere in checkout.
+
+   ```sh
+   unset OPENTELEMETRY_INSTRUMENTATION
+   helmfile template -f src/app/helmfile.yaml --skip-tests -q -l name=<release> \
+     | yq 'select(.kind == "Deployment" or .kind == "StatefulSet")' \
+     | kubectl apply -f -
+   ```
+
+   To roll back the repository too, revert the migration commits. carts goes back to the released image when it's
+   rendered without the `--set image...` override.
+
+2. Uninstall the OpenTelemetry components:
+
+   ```sh
+   helm uninstall opentelemetry-kube-stack -n opentelemetry-operator-system
+   kubectl delete secret datadog-secret -n opentelemetry-operator-system
+   helm uninstall cert-manager -n cert-manager # only if nothing else uses it
+   ```
+
+   Helm keeps the CRDs of the OpenTelemetry Operator and cert-manager. The guide's
+   [`uninstall`](https://github.com/DataDog/opentelemetry-examples/blob/146dc86a9cb7d17b2c12e0be9d2ab32dbe09fe22/guides/kubernetes/configuration/opentelemetry-kube-stack/uninstall)
+   script also deletes them, and their custom resources: use it only on a cluster dedicated to this deployment.
