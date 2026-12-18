@@ -23,7 +23,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import io.awspring.cloud.autoconfigure.sqs.SqsAutoConfiguration;
 import io.awspring.cloud.autoconfigure.sqs.SqsProperties;
 import io.awspring.cloud.sqs.operations.SqsTemplate;
+import io.opentelemetry.api.OpenTelemetry;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
@@ -47,7 +49,12 @@ public class SqsMessagingConfig extends SqsAutoConfiguration {
   private String messageQueueTopic;
 
   @Bean
-  public SqsAsyncClient sqsQueue() {
+  public SqsAsyncClient sqsQueue(ObjectProvider<OpenTelemetry> openTelemetry) {
+    // Create the OpenTelemetry SDK, and register it globally, before building the client: the AWS
+    // SDK instrumentation reads GlobalOpenTelemetry when the first client is built
+    // (OpenTelemetryGlobalConfiguration).
+    openTelemetry.getIfAvailable();
+
     return SqsAsyncClient.builder().build();
   }
 
