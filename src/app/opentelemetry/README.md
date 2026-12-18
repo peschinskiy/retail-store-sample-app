@@ -28,9 +28,10 @@ Monitoring, the Kubernetes events in Event Management, and the Orchestrator Expl
 ## 1. Install the OpenTelemetry components
 
 The `install` script of the guide installs cert-manager, the OpenTelemetry Operator, the OpenTelemetry Collectors, and
-the `datadog-secret` Secret, in the `opentelemetry-operator-system` namespace. Run it from a checkout of
-`DataDog/opentelemetry-examples` at commit `146dc86`, because it reads `upstream/values.yaml` next to it, and read it
-before running it.
+the `datadog-secret` Secret, in the `opentelemetry-operator-system` namespace. Read it before running it. The script
+doesn't read the files next to it: it downloads `upstream/values.yaml` from the tag of its `INSTALLER_VERSION`,
+`v0.1.1`, whose values are the same as at commit `146dc86`, apart from comments. Take the script from that commit, which
+has the same script as `v0.1.1`.
 
 The script reads the Datadog API key from `DD_API_KEY`, and writes it only to the Secret. Set the variable from the
 file that holds the key, in the same command, so that the key doesn't reach the shell history, a file, or the command
@@ -53,7 +54,9 @@ DEPLOYMENT_ENVIRONMENT_NAME=<ENVIRONMENT> \
 - `<CLUSTER_NAME>`: `k8s.cluster.name`, dot-separated tokens of lowercase letters, digits, and `-`, at most 80
   characters. The Datadog hostname of the telemetry is `<node name>-<CLUSTER_NAME>`.
 - `<ENVIRONMENT>`: `deployment.environment.name`, the `env` tag in Datadog.
-- The script reports its completion to Datadog. Add `DD_INSTRUMENTATION_TELEMETRY_ENABLED=false` to turn this off.
+- The script reports its completion to Datadog's instrumentation telemetry intake, with the API key. Add
+  `DD_INSTRUMENTATION_TELEMETRY_ENABLED=false` to turn this off.
+- The script fails when the OpenTelemetry Operator's CRDs already exist from an installation it didn't make.
 - Running the script again reverts the changes made to the installation by other means: pass the overlay every time.
 
 Wait for the OpenTelemetry Collectors, which the OpenTelemetry Operator creates after the script returns:
