@@ -1,0 +1,259 @@
+## catalog
+diff -u -N /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/LIVE-1305098510/apps.v1.Deployment.default.catalog /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/MERGED-133816182/apps.v1.Deployment.default.catalog
+--- /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/LIVE-1305098510/apps.v1.Deployment.default.catalog	2026-12-18 17:46:24
++++ /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/MERGED-133816182/apps.v1.Deployment.default.catalog	2026-12-18 17:46:24
+@@ -6,7 +6,7 @@
+     kubectl.kubernetes.io/last-applied-configuration: |
+       <last-applied-configuration omitted: it repeats the manifest>
+   creationTimestamp: "2026-12-18T14:34:37Z"
+-  generation: 2
++  generation: 3
+   labels:
+     app.kubernetes.io/component: service
+     app.kubernetes.io/instance: catalog
+@@ -36,13 +36,9 @@
+   template:
+     metadata:
+       annotations:
+-        instrumentation.opentelemetry.io/inject-sdk: opentelemetry-operator-system/opentelemetry-kube-stack
+         prometheus.io/path: /metrics
+         prometheus.io/port: "8080"
+         prometheus.io/scrape: "true"
+-        resource.opentelemetry.io/datadog.log.source: go
+-        resource.opentelemetry.io/service.name: catalog
+-        resource.opentelemetry.io/service.namespace: retail-store-sample
+       labels:
+         app.kubernetes.io/component: service
+         app.kubernetes.io/instance: catalog
+diff -u -N /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/LIVE-1305098510/apps.v1.StatefulSet.default.catalog-mysql /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/MERGED-133816182/apps.v1.StatefulSet.default.catalog-mysql
+--- /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/LIVE-1305098510/apps.v1.StatefulSet.default.catalog-mysql	2026-12-18 17:46:24
++++ /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/MERGED-133816182/apps.v1.StatefulSet.default.catalog-mysql	2026-12-18 17:46:24
+@@ -5,7 +5,7 @@
+     kubectl.kubernetes.io/last-applied-configuration: |
+       <last-applied-configuration omitted: it repeats the manifest>
+   creationTimestamp: "2026-12-18T14:34:37Z"
+-  generation: 2
++  generation: 3
+   labels:
+     app.kubernetes.io/component: mysql
+     app.kubernetes.io/instance: catalog
+@@ -33,10 +33,6 @@
+   serviceName: catalog-mysql
+   template:
+     metadata:
+-      annotations:
+-        resource.opentelemetry.io/datadog.log.source: mysql
+-        resource.opentelemetry.io/service.name: catalog-mysql
+-        resource.opentelemetry.io/service.namespace: retail-store-sample
+       labels:
+         app.kubernetes.io/component: mysql
+         app.kubernetes.io/instance: catalog
+## carts
+diff -u -N /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/LIVE-3711118946/apps.v1.Deployment.default.carts /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/MERGED-630569714/apps.v1.Deployment.default.carts
+--- /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/LIVE-3711118946/apps.v1.Deployment.default.carts	2026-12-18 17:46:24
++++ /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/MERGED-630569714/apps.v1.Deployment.default.carts	2026-12-18 17:46:24
+@@ -6,7 +6,7 @@
+     kubectl.kubernetes.io/last-applied-configuration: |
+       <last-applied-configuration omitted: it repeats the manifest>
+   creationTimestamp: "2026-12-18T14:34:37Z"
+-  generation: 2
++  generation: 3
+   labels:
+     app.kubernetes.io/component: service
+     app.kubernetes.io/instance: carts
+@@ -36,13 +36,9 @@
+   template:
+     metadata:
+       annotations:
+-        instrumentation.opentelemetry.io/inject-sdk: opentelemetry-operator-system/opentelemetry-kube-stack
+         prometheus.io/path: /actuator/prometheus
+         prometheus.io/port: "8080"
+         prometheus.io/scrape: "true"
+-        resource.opentelemetry.io/datadog.log.source: java
+-        resource.opentelemetry.io/service.name: carts
+-        resource.opentelemetry.io/service.namespace: retail-store-sample
+       labels:
+         app.kubernetes.io/component: service
+         app.kubernetes.io/instance: carts
+@@ -56,7 +52,7 @@
+         envFrom:
+         - configMapRef:
+             name: carts
+-        image: retail-store-sample-cart:otel
++        image: public.ecr.aws/aws-containers/retail-store-sample-cart:1.6.3
+         imagePullPolicy: IfNotPresent
+         name: carts
+         ports:
+diff -u -N /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/LIVE-3711118946/apps.v1.Deployment.default.carts-dynamodb /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/MERGED-630569714/apps.v1.Deployment.default.carts-dynamodb
+--- /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/LIVE-3711118946/apps.v1.Deployment.default.carts-dynamodb	2026-12-18 17:46:24
++++ /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/MERGED-630569714/apps.v1.Deployment.default.carts-dynamodb	2026-12-18 17:46:24
+@@ -6,7 +6,7 @@
+     kubectl.kubernetes.io/last-applied-configuration: |
+       <last-applied-configuration omitted: it repeats the manifest>
+   creationTimestamp: "2026-12-18T14:34:37Z"
+-  generation: 2
++  generation: 3
+   labels:
+     app.kubernetes.io/component: dynamodb
+     app.kubernetes.io/instance: carts
+@@ -35,10 +35,6 @@
+     type: RollingUpdate
+   template:
+     metadata:
+-      annotations:
+-        resource.opentelemetry.io/datadog.log.source: java
+-        resource.opentelemetry.io/service.name: carts-dynamodb
+-        resource.opentelemetry.io/service.namespace: retail-store-sample
+       labels:
+         app.kubernetes.io/component: dynamodb
+         app.kubernetes.io/instance: carts
+## orders
+diff -u -N /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/LIVE-4273604604/apps.v1.Deployment.default.orders /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/MERGED-3563054567/apps.v1.Deployment.default.orders
+--- /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/LIVE-4273604604/apps.v1.Deployment.default.orders	2026-12-18 17:46:24
++++ /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/MERGED-3563054567/apps.v1.Deployment.default.orders	2026-12-18 17:46:24
+@@ -6,7 +6,7 @@
+     kubectl.kubernetes.io/last-applied-configuration: |
+       <last-applied-configuration omitted: it repeats the manifest>
+   creationTimestamp: "2026-12-18T14:34:37Z"
+-  generation: 2
++  generation: 3
+   labels:
+     app.kubernetes.io/component: service
+     app.kubernetes.io/instance: orders
+@@ -36,13 +36,9 @@
+   template:
+     metadata:
+       annotations:
+-        instrumentation.opentelemetry.io/inject-sdk: opentelemetry-operator-system/opentelemetry-kube-stack
+         prometheus.io/path: /actuator/prometheus
+         prometheus.io/port: "8080"
+         prometheus.io/scrape: "true"
+-        resource.opentelemetry.io/datadog.log.source: java
+-        resource.opentelemetry.io/service.name: orders
+-        resource.opentelemetry.io/service.namespace: retail-store-sample
+       labels:
+         app.kubernetes.io/component: service
+         app.kubernetes.io/instance: orders
+diff -u -N /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/LIVE-4273604604/apps.v1.StatefulSet.default.orders-postgresql /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/MERGED-3563054567/apps.v1.StatefulSet.default.orders-postgresql
+--- /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/LIVE-4273604604/apps.v1.StatefulSet.default.orders-postgresql	2026-12-18 17:46:25
++++ /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/MERGED-3563054567/apps.v1.StatefulSet.default.orders-postgresql	2026-12-18 17:46:25
+@@ -5,7 +5,7 @@
+     kubectl.kubernetes.io/last-applied-configuration: |
+       <last-applied-configuration omitted: it repeats the manifest>
+   creationTimestamp: "2026-12-18T14:34:37Z"
+-  generation: 2
++  generation: 3
+   labels:
+     app.kubernetes.io/component: postgresql
+     app.kubernetes.io/instance: orders
+@@ -33,10 +33,6 @@
+   serviceName: orders-postgresql
+   template:
+     metadata:
+-      annotations:
+-        resource.opentelemetry.io/datadog.log.source: postgresql
+-        resource.opentelemetry.io/service.name: orders-postgresql
+-        resource.opentelemetry.io/service.namespace: retail-store-sample
+       labels:
+         app.kubernetes.io/component: postgresql
+         app.kubernetes.io/instance: orders
+diff -u -N /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/LIVE-4273604604/apps.v1.StatefulSet.default.orders-rabbitmq /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/MERGED-3563054567/apps.v1.StatefulSet.default.orders-rabbitmq
+--- /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/LIVE-4273604604/apps.v1.StatefulSet.default.orders-rabbitmq	2026-12-18 17:46:25
++++ /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/MERGED-3563054567/apps.v1.StatefulSet.default.orders-rabbitmq	2026-12-18 17:46:25
+@@ -5,7 +5,7 @@
+     kubectl.kubernetes.io/last-applied-configuration: |
+       <last-applied-configuration omitted: it repeats the manifest>
+   creationTimestamp: "2026-12-18T14:34:37Z"
+-  generation: 2
++  generation: 3
+   labels:
+     app.kubernetes.io/component: rabbitmq
+     app.kubernetes.io/instance: orders
+@@ -33,10 +33,6 @@
+   serviceName: orders-rabbitmq
+   template:
+     metadata:
+-      annotations:
+-        resource.opentelemetry.io/datadog.log.source: rabbitmq
+-        resource.opentelemetry.io/service.name: orders-rabbitmq
+-        resource.opentelemetry.io/service.namespace: retail-store-sample
+       labels:
+         app.kubernetes.io/component: rabbitmq
+         app.kubernetes.io/instance: orders
+## checkout
+diff -u -N /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/LIVE-2087757681/apps.v1.Deployment.default.checkout /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/MERGED-1704878055/apps.v1.Deployment.default.checkout
+--- /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/LIVE-2087757681/apps.v1.Deployment.default.checkout	2026-12-18 17:46:25
++++ /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/MERGED-1704878055/apps.v1.Deployment.default.checkout	2026-12-18 17:46:25
+@@ -6,7 +6,7 @@
+     kubectl.kubernetes.io/last-applied-configuration: |
+       <last-applied-configuration omitted: it repeats the manifest>
+   creationTimestamp: "2026-12-18T14:34:37Z"
+-  generation: 2
++  generation: 3
+   labels:
+     app.kubernetes.io/component: service
+     app.kubernetes.io/instance: checkout
+@@ -36,13 +36,9 @@
+   template:
+     metadata:
+       annotations:
+-        instrumentation.opentelemetry.io/inject-sdk: opentelemetry-operator-system/opentelemetry-kube-stack
+         prometheus.io/path: /metrics
+         prometheus.io/port: "8080"
+         prometheus.io/scrape: "true"
+-        resource.opentelemetry.io/datadog.log.source: nodejs
+-        resource.opentelemetry.io/service.name: checkout
+-        resource.opentelemetry.io/service.namespace: retail-store-sample
+       labels:
+         app.kubernetes.io/component: service
+         app.kubernetes.io/instance: checkout
+diff -u -N /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/LIVE-2087757681/apps.v1.Deployment.default.checkout-redis /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/MERGED-1704878055/apps.v1.Deployment.default.checkout-redis
+--- /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/LIVE-2087757681/apps.v1.Deployment.default.checkout-redis	2026-12-18 17:46:25
++++ /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/MERGED-1704878055/apps.v1.Deployment.default.checkout-redis	2026-12-18 17:46:25
+@@ -6,7 +6,7 @@
+     kubectl.kubernetes.io/last-applied-configuration: |
+       <last-applied-configuration omitted: it repeats the manifest>
+   creationTimestamp: "2026-12-18T14:34:37Z"
+-  generation: 2
++  generation: 3
+   labels:
+     app.kubernetes.io/component: redis
+     app.kubernetes.io/instance: checkout
+@@ -35,10 +35,6 @@
+     type: RollingUpdate
+   template:
+     metadata:
+-      annotations:
+-        resource.opentelemetry.io/datadog.log.source: redis
+-        resource.opentelemetry.io/service.name: checkout-redis
+-        resource.opentelemetry.io/service.namespace: retail-store-sample
+       labels:
+         app.kubernetes.io/component: redis
+         app.kubernetes.io/instance: checkout
+## ui
+diff -u -N /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/LIVE-3780219003/apps.v1.Deployment.default.ui /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/MERGED-3405388282/apps.v1.Deployment.default.ui
+--- /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/LIVE-3780219003/apps.v1.Deployment.default.ui	2026-12-18 17:46:25
++++ /var/folders/pz/bhlggqc96_734w0b__2fcl5m0000gp/T/MERGED-3405388282/apps.v1.Deployment.default.ui	2026-12-18 17:46:25
+@@ -6,7 +6,7 @@
+     kubectl.kubernetes.io/last-applied-configuration: |
+       <last-applied-configuration omitted: it repeats the manifest>
+   creationTimestamp: "2026-12-18T14:34:37Z"
+-  generation: 2
++  generation: 3
+   labels:
+     app.kubernetes.io/component: service
+     app.kubernetes.io/instance: ui
+@@ -36,13 +36,9 @@
+   template:
+     metadata:
+       annotations:
+-        instrumentation.opentelemetry.io/inject-sdk: opentelemetry-operator-system/opentelemetry-kube-stack
+         prometheus.io/path: /actuator/prometheus
+         prometheus.io/port: "8080"
+         prometheus.io/scrape: "true"
+-        resource.opentelemetry.io/datadog.log.source: java
+-        resource.opentelemetry.io/service.name: ui
+-        resource.opentelemetry.io/service.namespace: retail-store-sample
+       labels:
+         app.kubernetes.io/component: service
+         app.kubernetes.io/instance: ui

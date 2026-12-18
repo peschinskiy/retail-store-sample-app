@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+data:
+  spec:
+    template:
+      $patch: replace
+      metadata:
+        labels:
+          app.kubernetes.io/component: mysql
+          app.kubernetes.io/instance: catalog
+          app.kubernetes.io/name: catalog
+          app.kubernetes.io/owner: retail-store-sample
+      spec:
+        containers:
+          - env:
+              - name: MYSQL_ROOT_PASSWORD
+                value: <redacted>
+              - name: MYSQL_DATABASE
+                value: catalog
+              - name: MYSQL_USER
+                valueFrom:
+                  secretKeyRef:
+                    key: RETAIL_CATALOG_PERSISTENCE_USER
+                    name: catalog-db
+              - name: MYSQL_PASSWORD
+                valueFrom:
+                  secretKeyRef:
+                    key: RETAIL_CATALOG_PERSISTENCE_PASSWORD
+                    name: catalog-db
+            image: public.ecr.aws/docker/library/mysql:8.0
+            imagePullPolicy: IfNotPresent
+            name: mysql
+            ports:
+              - containerPort: 3306
+                name: mysql
+                protocol: TCP
+            resources: {}
+            terminationMessagePath: /dev/termination-log
+            terminationMessagePolicy: File
+            volumeMounts:
+              - mountPath: /var/lib/mysql
+                name: data
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+        volumes:
+          - emptyDir: {}
+            name: data
+kind: ControllerRevision
+metadata:
+  annotations: {}
+  creationTimestamp: "2026-12-18T14:34:39Z"
+  labels:
+    app.kubernetes.io/component: mysql
+    app.kubernetes.io/instance: catalog
+    app.kubernetes.io/name: catalog
+    app.kubernetes.io/owner: retail-store-sample
+    controller.kubernetes.io/hash: 7dc58cbbb
+  name: catalog-mysql-7dc58cbbb
+  namespace: default
+  ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: StatefulSet
+      name: catalog-mysql
+      uid: aa72ee40-7ec4-4da9-8f1b-19566e833a92
+  resourceVersion: "443"
+  uid: 70157847-c8bf-400e-a7e8-a4e24d5d99f4
+revision: 1

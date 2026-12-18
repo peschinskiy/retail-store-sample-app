@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+data:
+  spec:
+    template:
+      $patch: replace
+      metadata:
+        labels:
+          app.kubernetes.io/component: postgresql
+          app.kubernetes.io/instance: orders
+          app.kubernetes.io/name: orders
+          app.kubernetes.io/owner: retail-store-sample
+      spec:
+        containers:
+          - env:
+              - name: POSTGRES_DB
+                value: orders
+              - name: POSTGRES_USER
+                valueFrom:
+                  secretKeyRef:
+                    key: RETAIL_ORDERS_PERSISTENCE_USERNAME
+                    name: orders-db
+              - name: POSTGRES_PASSWORD
+                valueFrom:
+                  secretKeyRef:
+                    key: RETAIL_ORDERS_PERSISTENCE_PASSWORD
+                    name: orders-db
+              - name: PGDATA
+                value: /data/pgdata
+            image: public.ecr.aws/docker/library/postgres:16.1
+            imagePullPolicy: IfNotPresent
+            name: postgresql
+            ports:
+              - containerPort: 5432
+                name: postgresql
+                protocol: TCP
+            resources: {}
+            terminationMessagePath: /dev/termination-log
+            terminationMessagePolicy: File
+            volumeMounts:
+              - mountPath: /data
+                name: data
+        dnsPolicy: ClusterFirst
+        restartPolicy: Always
+        schedulerName: default-scheduler
+        securityContext: {}
+        terminationGracePeriodSeconds: 30
+        volumes:
+          - emptyDir: {}
+            name: data
+kind: ControllerRevision
+metadata:
+  annotations: {}
+  creationTimestamp: "2026-12-18T14:34:39Z"
+  labels:
+    app.kubernetes.io/component: postgresql
+    app.kubernetes.io/instance: orders
+    app.kubernetes.io/name: orders
+    app.kubernetes.io/owner: retail-store-sample
+    controller.kubernetes.io/hash: 6d9ff4c49d
+  name: orders-postgresql-6d9ff4c49d
+  namespace: default
+  ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: StatefulSet
+      name: orders-postgresql
+      uid: b459dfb6-9774-4d86-bddf-8b1614d7e27e
+  resourceVersion: "442"
+  uid: 608bfe95-8c32-456e-868a-7278be9a69e0
+revision: 1

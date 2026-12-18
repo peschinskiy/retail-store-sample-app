@@ -1,0 +1,106 @@
+--- /dev/fd/63	2026-12-18 17:46:25
++++ /dev/fd/62	2026-12-18 17:46:25
+@@ -281,6 +281,14 @@
+               statements:
+                 - delete_key(attributes, "service.name")
+                 - delete_key(attributes, "service.instance.id")
++        transform/datadog_hostname:
++          error_mode: ignore
++          log_statements:
++            - set(resource.attributes["datadog.host.name"], Concat(["${env:K8S_NODE_NAME}", resource.attributes["k8s.cluster.name"]], "-")) where resource.attributes["datadog.host.name"] == nil and resource.attributes["k8s.cluster.name"] != nil
++          metric_statements:
++            - set(resource.attributes["datadog.host.name"], Concat(["${env:K8S_NODE_NAME}", resource.attributes["k8s.cluster.name"]], "-")) where resource.attributes["datadog.host.name"] == nil and resource.attributes["k8s.cluster.name"] != nil
++          trace_statements:
++            - set(resource.attributes["datadog.host.name"], Concat(["${env:K8S_NODE_NAME}", resource.attributes["k8s.cluster.name"]], "-")) where resource.attributes["datadog.host.name"] == nil and resource.attributes["k8s.cluster.name"] != nil
+       receivers:
+         file_log:
+           start_at: beginning
+@@ -367,16 +375,22 @@
+             exporters:
+               - otlp_http
+             processors:
++              - k8s_attributes
+               - resource_detection/env
++              - resource/global
++              - transform/datadog_hostname
+             receivers:
+               - otlp
+           metrics:
+             exporters:
+               - otlp_http
+             processors:
++              - k8s_attributes
+               - resource_detection/env
+               - cumulative_to_delta
+               - delta_to_rate
++              - resource/global
++              - transform/datadog_hostname
+             receivers:
+               - otlp
+           metrics/cadvisor:
+@@ -389,6 +403,8 @@
+               - k8s_attributes
+               - cumulative_to_delta
+               - delta_to_rate/cadvisor
++              - resource/global
++              - transform/datadog_hostname
+             receivers:
+               - prometheus/cadvisor
+           metrics/span_metrics:
+@@ -401,7 +417,10 @@
+               - forward
+               - span_metrics
+             processors:
++              - k8s_attributes
+               - resource_detection/env
++              - resource/global
++              - transform/datadog_hostname
+             receivers:
+               - otlp
+           traces/sampling:
+@@ -558,6 +577,10 @@
+           path: /var/lib/kubelet/seccomp
+           type: DirectoryOrCreate
+         name: host-seccomp
++commonLabels:
++  install.datadoghq.com/install-flow: upstream
++  install.datadoghq.com/installed-by: datadog-otel-onboarding-script
++  install.datadoghq.com/installer-version: v0.1.1
+ defaultCRConfig:
+   config:
+     exporters:
+@@ -645,6 +668,16 @@
+       value: http,database,rpc,messaging
+     - name: OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE
+       value: delta
++    - name: OTEL_JAVA_DISABLED_RESOURCE_PROVIDERS
++      value: io.opentelemetry.instrumentation.resources.HostResourceProvider
++    - name: OTEL_NODE_RESOURCE_DETECTORS
++      value: env,process
++    - name: OTEL_SDK_DISABLED
++      value: "false"
++    - name: OTEL_LOGS_EXPORTER
++      value: none
++    - name: OTEL_RESOURCE_PROVIDERS_AWS_ENABLED
++      value: "false"
+   exporter:
+     endpoint: http://opentelemetry-kube-stack-daemon-collector.opentelemetry-operator-system.svc.cluster.local:4318
+   java:
+@@ -654,6 +687,9 @@
+       - name: OTEL_EXPORTER_OTLP_TRACES_PROTOCOL
+         value: http/protobuf
+     image: ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-nodejs:0.84.1
++  propagators:
++    - tracecontext
++    - baggage
+   python:
+     image: ghcr.io/open-telemetry/opentelemetry-operator/autoinstrumentation-python:0.67b1
+   sampler:
+@@ -668,5 +704,6 @@
+       repository: otel/opentelemetry-collector-contrib
+       tag: 0.166.0
+ resourceAttributes:
+-  deployment.environment.name: production
++  deployment.environment.name: sandbox
++  k8s.cluster.name: retail-store-minikube
+ resourceAttributesAction: insert

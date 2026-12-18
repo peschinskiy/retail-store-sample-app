@@ -1,0 +1,14 @@
+- app_version: v1.21.3
+  chart: cert-manager-v1.21.3
+  name: cert-manager
+  namespace: cert-manager
+  revision: "1"
+  status: deployed
+  updated: 2026-12-18 16:16:20.30935 +0100 CET
+- app_version: 0.162.0
+  chart: opentelemetry-kube-stack-0.29.0
+  name: opentelemetry-kube-stack
+  namespace: opentelemetry-operator-system
+  revision: "1"
+  status: deployed
+  updated: 2026-12-18 16:16:39.535182 +0100 CET

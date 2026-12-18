@@ -1,0 +1,11 @@
+# Pod templates: base branch (server-side dry run) against revision 1 in the cluster. Empty diff = identical.
+## catalog-mysql
+## orders-postgresql
+## orders-rabbitmq
+## carts-dynamodb
+## carts
+## catalog
+## checkout-redis
+## checkout
+## orders
+## ui

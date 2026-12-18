@@ -5,6 +5,7 @@ releases:
     wait: true
     values:
       - templates/components.yaml.gotmpl
+      - templates/opentelemetry.yaml.gotmpl
       - templates/catalog.yaml.gotmpl
       - app:
           persistence:
@@ -18,6 +19,7 @@ releases:
     wait: true
     values:
       - templates/components.yaml.gotmpl
+      - templates/opentelemetry.yaml.gotmpl
       - templates/carts.yaml.gotmpl
       - app:
           persistence:
@@ -31,6 +33,7 @@ releases:
     wait: true
     values:
       - templates/components.yaml.gotmpl
+      - templates/opentelemetry.yaml.gotmpl
       - templates/orders.yaml.gotmpl
       - app:
           persistence:
@@ -48,6 +51,7 @@ releases:
     wait: true
     values:
       - templates/components.yaml.gotmpl
+      - templates/opentelemetry.yaml.gotmpl
       - templates/checkout.yaml.gotmpl
       - app:
           persistence:
@@ -64,6 +68,7 @@ releases:
     timeout: 600
     values:
       - templates/components.yaml.gotmpl
+      - templates/opentelemetry.yaml.gotmpl
       - templates/ui.yaml.gotmpl
       - templates/ingress.yaml.gotmpl
       - app:

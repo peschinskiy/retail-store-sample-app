@@ -1,0 +1,64 @@
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  annotations:
+    deployment.kubernetes.io/desired-replicas: "1"
+    deployment.kubernetes.io/max-replicas: "2"
+    deployment.kubernetes.io/revision: "1"
+  creationTimestamp: "2026-12-18T14:34:38Z"
+  generation: 2
+  labels:
+    app.kubernetes.io/component: dynamodb
+    app.kubernetes.io/instance: carts
+    app.kubernetes.io/name: carts
+    app.kubernetes.io/owner: retail-store-sample
+    pod-template-hash: c7c95c599
+  name: carts-dynamodb-c7c95c599
+  namespace: default
+  ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Deployment
+      name: carts-dynamodb
+      uid: 8bb8d1bb-f70f-4d23-97df-a0c3f776cd9a
+  resourceVersion: "4674"
+  uid: 87314b2c-b6d5-41d8-99b5-e550efa79b00
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: dynamodb
+      app.kubernetes.io/instance: carts
+      app.kubernetes.io/name: carts
+      app.kubernetes.io/owner: retail-store-sample
+      pod-template-hash: c7c95c599
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/component: dynamodb
+        app.kubernetes.io/instance: carts
+        app.kubernetes.io/name: carts
+        app.kubernetes.io/owner: retail-store-sample
+        pod-template-hash: c7c95c599
+    spec:
+      containers:
+        - image: public.ecr.aws/aws-dynamodb-local/aws-dynamodb-local:1.25.1
+          imagePullPolicy: IfNotPresent
+          name: dynamodb
+          ports:
+            - containerPort: 8000
+              name: dynamodb
+              protocol: TCP
+          resources: {}
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30
+status:
+  observedGeneration: 2
+  replicas: 0
+  terminatingReplicas: 0

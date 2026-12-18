@@ -1,0 +1,96 @@
+# Overlay of the OpenTelemetry Kube Stack Helm chart for the minikube deployment of the retail store sample app,
+# exporting to Datadog's OTLP intake with the upstream OpenTelemetry Collector Contrib and SDKs.
+#
+# Pass this file as the first argument of the `install` script of
+# https://github.com/DataDog/opentelemetry-examples/tree/146dc86a9cb7d17b2c12e0be9d2ab32dbe09fe22/guides/kubernetes/configuration/opentelemetry-kube-stack
+# with DD_INSTALL_FLOW=upstream: the script merges it over upstream/values.yaml. See README.md in this folder.
+#
+# The script sets resourceAttributes (k8s.cluster.name, deployment.environment.name) from K8S_CLUSTER_NAME and
+# DEPLOYMENT_ENVIRONMENT_NAME with --set-string, which takes precedence over this file: don't set them here.
+#
+# Helm replaces lists instead of merging them: every list below repeats the items of upstream/values.yaml that it
+# keeps.
+
+collectors:
+  daemon:
+    config:
+      processors:
+        # minikube isn't a cloud Kubernetes cluster: no resource detector discovers host.id or cloud.*, so set the
+        # Datadog hostname to <node name>-<cluster name> (C-03 of ADAPT-EXISTING-CONFIG.md). The daemon Collector is
+        # node-local (C-13), so all the telemetry it handles comes from its own node, K8S_NODE_NAME.
+        # Runs after resource/global, which inserts k8s.cluster.name.
+        transform/datadog_hostname:
+          error_mode: ignore
+          trace_statements:
+            - set(resource.attributes["datadog.host.name"], Concat(["${env:K8S_NODE_NAME}", resource.attributes["k8s.cluster.name"]], "-")) where resource.attributes["datadog.host.name"] == nil and resource.attributes["k8s.cluster.name"] != nil
+          metric_statements:
+            - set(resource.attributes["datadog.host.name"], Concat(["${env:K8S_NODE_NAME}", resource.attributes["k8s.cluster.name"]], "-")) where resource.attributes["datadog.host.name"] == nil and resource.attributes["k8s.cluster.name"] != nil
+          log_statements:
+            - set(resource.attributes["datadog.host.name"], Concat(["${env:K8S_NODE_NAME}", resource.attributes["k8s.cluster.name"]], "-")) where resource.attributes["datadog.host.name"] == nil and resource.attributes["k8s.cluster.name"] != nil
+
+      service:
+        pipelines:
+          # resource/global is listed explicitly so that transform/datadog_hostname runs after it: the chart only
+          # appends resource/global to the pipelines that don't list it. k8s_attributes is the processor that the
+          # kubernetesAttributes preset adds; the other processors are those of upstream/values.yaml.
+          logs:
+            processors:
+              - k8s_attributes
+              - resource_detection/env
+              - resource/global
+              - transform/datadog_hostname
+          traces:
+            processors:
+              - k8s_attributes
+              - resource_detection/env
+              - resource/global
+              - transform/datadog_hostname
+          metrics:
+            processors:
+              - k8s_attributes
+              - resource_detection/env
+              - cumulative_to_delta
+              - delta_to_rate
+              - resource/global
+              - transform/datadog_hostname
+          metrics/cadvisor:
+            processors:
+              - resource_detection/env
+              - transform/cadvisor_labels
+              - groupbyattrs
+              - k8s_attributes
+              - cumulative_to_delta
+              - delta_to_rate/cadvisor
+              - resource/global
+              - transform/datadog_hostname
+
+instrumentation:
+  # The workloads keep the OpenTelemetry SDK that their code starts (Spring Boot starter, NodeSDK, Go SDK), and use
+  # the instrumentation.opentelemetry.io/inject-sdk annotation, which injects this configuration without a second
+  # SDK (O-07, O-08).
+  env:
+    # From upstream/values.yaml (S-04, S-05)
+    - name: OTEL_SEMCONV_STABILITY_OPT_IN
+      value: "http,database,rpc,messaging"
+    - name: OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE
+      value: delta
+    # Keep the SDKs' host detectors from setting host.name to the pod name (S-14)
+    - name: OTEL_JAVA_DISABLED_RESOURCE_PROVIDERS
+      value: io.opentelemetry.instrumentation.resources.HostResourceProvider
+    - name: OTEL_NODE_RESOURCE_DETECTORS
+      value: env,process
+    # The application.yml of ui, carts, and orders sets otel.sdk.disabled: true; the Spring Boot starter is the SDK
+    # of these workloads, so turn it on, as the Terraform and Docker Compose deployments do. Safe only because no
+    # Java agent is injected: with inject-java, this would start the starter next to the agent (O-07).
+    - name: OTEL_SDK_DISABLED
+      value: "false"
+    # The daemon Collector tails the container logs: don't also export the Logback logs over OTLP (S-10, S-14)
+    - name: OTEL_LOGS_EXPORTER
+      value: none
+    # No AWS metadata endpoints on minikube (ui's opentelemetry-aws-resources), as in docker-compose.tracing.yml
+    - name: OTEL_RESOURCE_PROVIDERS_AWS_ENABLED
+      value: "false"
+  # Without this list, the chart's default also has b3, b3multi, jaeger, xray, and ottrace (S-14)
+  propagators:
+    - tracecontext
+    - baggage

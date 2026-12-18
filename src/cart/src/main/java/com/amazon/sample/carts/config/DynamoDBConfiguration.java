@@ -20,8 +20,10 @@ package com.amazon.sample.carts.config;
 
 import com.amazon.sample.carts.services.CartService;
 import com.amazon.sample.carts.services.DynamoDBCartService;
+import io.opentelemetry.api.OpenTelemetry;
 import java.net.URI;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -41,7 +43,15 @@ import software.amazon.awssdk.services.dynamodb.DynamoDbClientBuilder;
 public class DynamoDBConfiguration {
 
   @Bean
-  DynamoDbClient dynamoDbClient(DynamoDBProperties properties) {
+  DynamoDbClient dynamoDbClient(
+    DynamoDBProperties properties,
+    ObjectProvider<OpenTelemetry> openTelemetry
+  ) {
+    // Create the OpenTelemetry SDK, and register it globally, before building the client: the AWS
+    // SDK instrumentation reads GlobalOpenTelemetry when the first client is built
+    // (OpenTelemetryGlobalConfiguration).
+    openTelemetry.getIfAvailable();
+
     log.info("Using DynamoDB persistence");
     log.info("DynamoDB table: {}", properties.getTableName());
 

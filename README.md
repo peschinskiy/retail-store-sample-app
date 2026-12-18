@@ -130,6 +130,10 @@ To remove the application use `kubectl` again:
 kubectl delete -f https://github.com/aws-containers/retail-store-sample-app/releases/latest/download/kubernetes.yaml
 ```
 
+To send the application's traces, metrics, and logs to Datadog with upstream OpenTelemetry on minikube, install the
+OpenTelemetry Collector and Operator before the application, then deploy the application with `helmfile`: see
+[src/app/opentelemetry/README.md](src/app/opentelemetry/README.md).
+
 ### Terraform
 
 The following options are available to deploy the application using Terraform:

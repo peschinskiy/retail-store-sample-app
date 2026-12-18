@@ -1,0 +1,3 @@
+upstream-values-146dc86a9cb7d17b2c12e0be9d2ab32dbe09fe22.yaml: https://raw.githubusercontent.com/DataDog/opentelemetry-examples/146dc86a9cb7d17b2c12e0be9d2ab32dbe09fe22/guides/kubernetes/configuration/opentelemetry-kube-stack/upstream/values.yaml
+upstream-values-v0.1.1.yaml: https://raw.githubusercontent.com/DataDog/opentelemetry-examples/v0.1.1/guides/kubernetes/configuration/opentelemetry-kube-stack/upstream/values.yaml
+The install script v0.1.1 downloads the second one.

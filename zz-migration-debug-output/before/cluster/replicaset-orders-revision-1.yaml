@@ -1,0 +1,110 @@
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  annotations:
+    deployment.kubernetes.io/desired-replicas: "1"
+    deployment.kubernetes.io/max-replicas: "2"
+    deployment.kubernetes.io/revision: "1"
+  creationTimestamp: "2026-12-18T14:34:38Z"
+  generation: 2
+  labels:
+    app.kubernetes.io/component: service
+    app.kubernetes.io/instance: orders
+    app.kubernetes.io/name: orders
+    app.kubernetes.io/owner: retail-store-sample
+    pod-template-hash: 7c44cf7df7
+  name: orders-7c44cf7df7
+  namespace: default
+  ownerReferences:
+    - apiVersion: apps/v1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Deployment
+      name: orders
+      uid: fecb1dbf-3ee7-4a23-88d3-953129e30482
+  resourceVersion: "5011"
+  uid: a6ed2e75-1101-43ec-a045-3f10e8c6bb5f
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: service
+      app.kubernetes.io/instance: orders
+      app.kubernetes.io/name: orders
+      app.kubernetes.io/owner: retail-store-sample
+      pod-template-hash: 7c44cf7df7
+  template:
+    metadata:
+      annotations:
+        prometheus.io/path: /actuator/prometheus
+        prometheus.io/port: "8080"
+        prometheus.io/scrape: "true"
+      labels:
+        app.kubernetes.io/component: service
+        app.kubernetes.io/instance: orders
+        app.kubernetes.io/name: orders
+        app.kubernetes.io/owner: retail-store-sample
+        pod-template-hash: 7c44cf7df7
+    spec:
+      containers:
+        - env:
+            - name: JAVA_OPTS
+              value: -XX:MaxRAMPercentage=75.0 -Djava.security.egd=file:/dev/urandom
+          envFrom:
+            - secretRef:
+                name: orders-rabbitmq
+            - secretRef:
+                name: orders-db
+            - configMapRef:
+                name: orders
+          image: public.ecr.aws/aws-containers/retail-store-sample-orders:1.6.3
+          imagePullPolicy: IfNotPresent
+          name: orders
+          ports:
+            - containerPort: 8080
+              name: http
+              protocol: TCP
+          readinessProbe:
+            failureThreshold: 3
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+              scheme: HTTP
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
+          resources:
+            limits:
+              memory: 512Mi
+            requests:
+              cpu: 256m
+              memory: 512Mi
+          securityContext:
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 1000
+          terminationMessagePath: /dev/termination-log
+          terminationMessagePolicy: File
+          volumeMounts:
+            - mountPath: /tmp
+              name: tmp-volume
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext:
+        fsGroup: 1000
+      serviceAccount: orders
+      serviceAccountName: orders
+      terminationGracePeriodSeconds: 30
+      volumes:
+        - emptyDir:
+            medium: Memory
+          name: tmp-volume
+status:
+  observedGeneration: 2
+  replicas: 0
+  terminatingReplicas: 0

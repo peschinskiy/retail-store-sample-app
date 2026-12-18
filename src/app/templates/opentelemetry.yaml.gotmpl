@@ -1,0 +1,40 @@
+{{- /*
+OpenTelemetry for the clusters where the OpenTelemetry Operator runs, such as the minikube deployment to Datadog of
+../opentelemetry/README.md. Set OPENTELEMETRY_INSTRUMENTATION to the <namespace>/<name> of the Instrumentation
+resource. Unset, this file adds nothing, and the rendered manifests stay unchanged.
+
+The applications keep the OpenTelemetry SDK that their code starts: the charts annotate the pods with
+instrumentation.opentelemetry.io/inject-sdk, which injects the configuration of the Instrumentation without a second
+SDK.
+
+The resource.opentelemetry.io/* annotations follow the OpenTelemetry Kubernetes conventions: the OpenTelemetry Operator
+copies them into the SDKs' OTEL_RESOURCE_ATTRIBUTES, and the k8s_attributes processor of the OpenTelemetry Collector
+adds them to the logs and metrics it collects about the pod. datadog.log.source selects the Datadog log pipeline.
+The middleware pods share the app.kubernetes.io/name label of their application: without their own service.name,
+their logs would show under the application's service.
+*/ -}}
+{{- if env "OPENTELEMETRY_INSTRUMENTATION" }}
+{{- $logSource := dict "ui" "java" "carts" "java" "orders" "java" "catalog" "go" "checkout" "nodejs" }}
+{{- $middleware := dict
+  "catalog" (dict "mysql" "mysql")
+  "orders" (dict "postgresql" "postgresql" "rabbitmq" "rabbitmq")
+  "checkout" (dict "redis" "redis")
+  "carts" (dict "dynamodb" "java")
+}}
+opentelemetry:
+  enabled: true
+  instrumentation: {{ env "OPENTELEMETRY_INSTRUMENTATION" }}
+
+podAnnotations:
+  resource.opentelemetry.io/service.name: {{ .Release.Name }}
+  resource.opentelemetry.io/service.namespace: retail-store-sample
+  resource.opentelemetry.io/datadog.log.source: {{ index $logSource .Release.Name }}
+{{- range $key, $source := index $middleware .Release.Name | default dict }}
+
+{{ $key }}:
+  podAnnotations:
+    resource.opentelemetry.io/service.name: {{ $.Release.Name }}-{{ $key }}
+    resource.opentelemetry.io/service.namespace: retail-store-sample
+    resource.opentelemetry.io/datadog.log.source: {{ $source }}
+{{- end }}
+{{- end }}

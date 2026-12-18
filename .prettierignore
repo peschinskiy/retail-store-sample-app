@@ -14,3 +14,6 @@ go.sum
 src/ui/src/main/java/com/amazon/sample/ui/client/**/*.java
 *.drawio.xml
 CHANGELOG.md
+
+# Debug data of the OpenTelemetry migration dry run: captures kept as generated
+zz-migration-debug-output
